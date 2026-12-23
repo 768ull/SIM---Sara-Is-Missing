@@ -1,6 +1,6 @@
 # SIM — Sara Is Missing | Casca Android
 
-Este repositório agora contém um projeto Android nativo criado do zero. A pasta principal não continha um projeto Android; existe, porém, o APK original sim_version_1-7.apk na release Sara. Esta entrega é uma casca independente e ainda não modifica o APK original.
+Este repositório contém um projeto Android nativo criado do zero. A pasta principal não continha um projeto Android; existe, porém, o APK original sim_version_1-7.apk na release Sara. Esta entrega é uma casca independente e ainda não modifica o APK original.
 
 ## O que esta casca faz
 
@@ -16,12 +16,12 @@ Um APK comum não pode desinstalar aplicativos de sistema ou de terceiros do apa
 
 A atividade também pode ser escolhida como aplicativo de Tela inicial (HOME). Isso substitui a interface de launcher quando o usuário seleciona essa opção nas configurações do Android, mas não remove a tela de bloqueio do sistema.
 
-Compatibilidade mínima: Android 7.0 (API 24) ou superior, necessária pela versão atual do AndroidX Core utilizada.
+Compatibilidade mínima: Android 7.0 (API 24) ou superior.
 
 ## Tecnologia de compilação
 
 - Android compileSdk: 37
-- Android targetSdk: 37
+- Android targetSdk: 35
 - minSdk: 24
 - Android Gradle Plugin: 9.5.0
 - Gradle: 9.6.0
@@ -32,11 +32,13 @@ Compatibilidade mínima: Android 7.0 (API 24) ou superior, necessária pela vers
 
 ## Gerar APK
 
-O GitHub Actions compila automaticamente o APK de depuração quando há um push na branch main ou quando o workflow é iniciado manualmente.
+O GitHub Actions compila automaticamente uma versão assinada e instalável quando há um push na branch main ou quando o workflow é iniciado manualmente.
 
-- APK de depuração: app/build/outputs/apk/debug/app-debug.apk
-- Artefato do workflow: SIM-Casca-debug-APK
+- Arquivo: app/build/outputs/apk/release/app-release.apk
+- Artefato do workflow: SIM-Casca-installable-APK
 - GitHub Releases: cada compilação publica uma versão de pré-lançamento com o APK.
+
+A assinatura é feita com a chave de depuração disponível no runner do CI. Isso permite instalar o APK publicado, mas uma compilação futura pode exigir desinstalar a versão anterior caso o runner gere outra chave. Para atualizações sem desinstalação, é necessária uma chave privada persistente configurada com segurança.
 
 ## Próxima etapa para modificar o jogo original
 

@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build APK
+    name: Build and verify installable APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -43,29 +43,44 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      - name: Build debug APK
+      - name: Build signed release APK
         run: |
-          gradle --no-daemon --stacktrace :app:assembleDebug \
+          gradle --no-daemon --stacktrace :app:assembleRelease \
             -PVERSION_CODE="${{ github.run_number }}" \
             -PVERSION_NAME="0.1.${{ github.run_number }}-casca"
 
-      - name: Upload APK as workflow artifact
+      - name: Verify APK integrity, alignment, package ID, and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
+          grep -F "package: name='com.saraismissing.shell'" /tmp/apk-badging.txt
+          grep -F "sdkVersion:'24'" /tmp/apk-badging.txt
+          grep -F "targetSdkVersion:'35'" /tmp/apk-badging.txt
+          sha256sum "$APK"
+
+      - name: Upload verified APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SIM-Casca-debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: SIM-Casca-installable-APK
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish APK in GitHub Releases
+      - name: Publish verified APK in GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: sim-casca-${{ github.run_number }}
           name: SIM Casca — build ${{ github.run_number }}
           body: |
-            APK de desenvolvimento da casca Android do projeto SIM — Sara Is Missing.
-            Build gerada automaticamente pelo GitHub Actions.
+            APK de instalação da casca Android do projeto SIM — Sara Is Missing.
+            A compilação verifica ZIP, alinhamento, assinatura e metadados Android antes da publicação.
           prerelease: true
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/release/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

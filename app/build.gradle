@@ -12,7 +12,7 @@ android {
     defaultConfig {
         applicationId 'com.saraismissing.shell'
         minSdk 24
-        targetSdk 37
+        targetSdk 35
         versionCode buildCode
         versionName buildName
     }
@@ -24,10 +24,13 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix '.debug'
-            versionNameSuffix '-debug'
+            // Keep the same package ID as the installable build.
         }
         release {
+            // Signed with the CI debug key so this sideloadable release APK
+            // is installable without requiring a private signing secret.
+            // For production updates, replace this with a persistent private key.
+            signingConfig signingConfigs.debug
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
