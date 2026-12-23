@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+def buildCode = (project.findProperty('VERSION_CODE') ?: '1').toString().toInteger()
+def buildName = (project.findProperty('VERSION_NAME') ?: '0.1.0-casca').toString()
+
+android {
+    namespace 'com.saraismissing.shell'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.saraismissing.shell'
+        minSdk 23
+        targetSdk 37
+        versionCode buildCode
+        versionName buildName
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.13.1'
+    implementation 'androidx.core:core:1.20.0'
+    implementation 'androidx.core:core-splashscreen:1.2.0'
+}

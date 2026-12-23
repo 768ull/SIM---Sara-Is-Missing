@@ -1,1 +1,41 @@
-# SIM---Sara-Is-Missing
+# SIM — Sara Is Missing | Casca Android
+
+Este repositório agora contém um projeto Android nativo criado do zero. O repositório original não possuía código-fonte Android nem APK; por isso, esta entrega é uma casca independente, e não uma modificação binária do jogo original.
+
+## O que esta casca faz
+
+- Abre diretamente em uma tela inicial vazia, sem uma tela de bloqueio criada pelo próprio aplicativo.
+- Mantém uma gaveta simples que lista aplicativos Android que oferecem um atalho de inicialização.
+- Abre um aplicativo com um único toque.
+- Não implementa toque prolongado, GestureDetector de pressão longa, círculo de carregamento ou indicador de progresso.
+- Não inclui os aplicativos, arquivos, diálogos, mensagens, vídeos ou outros conteúdos narrativos do jogo original.
+
+## Limites importantes do Android
+
+Um APK comum não pode desinstalar aplicativos de sistema ou de terceiros do aparelho e não pode desativar a tela de bloqueio segura do Android. A lista de aplicativos desta casca apenas permite iniciar os aplicativos que já estão instalados; ela não altera os pacotes do dispositivo.
+
+A atividade também pode ser escolhida como aplicativo de Tela inicial (HOME). Isso substitui a interface de launcher quando o usuário seleciona essa opção nas configurações do Android, mas não remove a tela de bloqueio do sistema.
+
+## Tecnologia de compilação
+
+- Android compileSdk: 37
+- Android targetSdk: 37
+- minSdk: 23
+- Android Gradle Plugin: 9.5.0
+- Gradle: 9.6.0
+- JDK: 17
+- AndroidX Activity: 1.13.1
+- AndroidX Core: 1.20.0
+- AndroidX Core SplashScreen: 1.2.0
+
+## Gerar APK
+
+O GitHub Actions compila automaticamente o APK de depuração quando há um push na branch main ou quando o workflow é iniciado manualmente.
+
+- APK de depuração: app/build/outputs/apk/debug/app-debug.apk
+- Artefato do workflow: SIM-Casca-debug-APK
+- GitHub Releases: cada compilação publica uma versão de pré-lançamento com o APK.
+
+## Próxima etapa para modificar o jogo original
+
+Para alterar o jogo Sara Is Missing original — em vez de criar uma casca separada — será necessário adicionar ao repositório o APK original ou o projeto-fonte correspondente. Sem esses arquivos, não é possível remover diretamente a mecânica interna do jogo original.
