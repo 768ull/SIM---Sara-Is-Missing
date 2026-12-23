@@ -1,6 +1,6 @@
 # SIM — Sara Is Missing | Casca Android
 
-Este repositório agora contém um projeto Android nativo criado do zero. O repositório original não possuía código-fonte Android nem APK; por isso, esta entrega é uma casca independente, e não uma modificação binária do jogo original.
+Este repositório agora contém um projeto Android nativo criado do zero. A pasta principal não continha um projeto Android; existe, porém, o APK original sim_version_1-7.apk na release Sara. Esta entrega é uma casca independente e ainda não modifica o APK original.
 
 ## O que esta casca faz
 
@@ -38,4 +38,4 @@ O GitHub Actions compila automaticamente o APK de depuração quando há um push
 
 ## Próxima etapa para modificar o jogo original
 
-Para alterar o jogo Sara Is Missing original — em vez de criar uma casca separada — será necessário adicionar ao repositório o APK original ou o projeto-fonte correspondente. Sem esses arquivos, não é possível remover diretamente a mecânica interna do jogo original.
+Para alterar o jogo Sara Is Missing original — em vez de manter uma casca separada — será necessário analisar e decompilar o APK sim_version_1-7.apk da release Sara ou obter o projeto-fonte correspondente. O projeto desta casca não altera a mecânica interna do APK original.
