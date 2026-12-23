@@ -18,8 +18,8 @@ A atividade também pode ser escolhida como aplicativo de Tela inicial (HOME). I
 
 ## Tecnologia de compilação
 
-- Android compileSdk: 36
-- Android targetSdk: 36
+- Android compileSdk: 37
+- Android targetSdk: 37
 - minSdk: 23
 - Android Gradle Plugin: 9.5.0
 - Gradle: 9.6.0
