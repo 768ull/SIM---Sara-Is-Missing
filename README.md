@@ -1,45 +1,21 @@
-# SIM — Sara Is Missing | Casca Android
+# Sara Is Missing — modificação do APK original
 
-Este repositório contém um projeto Android nativo criado do zero. A pasta principal não continha um projeto Android; existe, porém, o APK original sim_version_1-7.apk na release Sara. Esta entrega é uma casca independente e ainda não modifica o APK original.
+Este repositório deve modificar o jogo original **Sara Is Missing**; não deve substituir o jogo por uma casca Android independente.
 
-## O que esta casca faz
+O APK original de referência está na release **Sara**, arquivo `sim_version_1-7.apk`. A casca Android criada anteriormente foi uma direção incorreta e foi retirada do código-fonte ativo.
 
-- Abre diretamente em uma tela inicial vazia, sem uma tela de bloqueio criada pelo próprio aplicativo.
-- Mantém uma gaveta simples que lista aplicativos Android que oferecem um atalho de inicialização.
-- Abre um aplicativo com um único toque.
-- Não implementa toque prolongado, GestureDetector de pressão longa, círculo de carregamento ou indicador de progresso.
-- Não inclui os aplicativos, arquivos, diálogos, mensagens, vídeos ou outros conteúdos narrativos do jogo original.
+## Objetivo da modificação
 
-## Limites importantes do Android
+Preservar o sistema/interface fictícia original do jogo e trabalhar somente nas remoções solicitadas:
+- remover os aplicativos e conteúdos de aplicativo que fazem parte do jogo;
+- remover a tela de bloqueio do jogo;
+- remover o gesto de manter o dedo pressionado que mostra o círculo/indicador de carregamento;
+- preservar a estrutura e a navegação do sistema fictício, sem conectar a lista de aplicativos reais do Android.
 
-Um APK comum não pode desinstalar aplicativos de sistema ou de terceiros do aparelho e não pode desativar a tela de bloqueio segura do Android. A lista de aplicativos desta casca apenas permite iniciar os aplicativos que já estão instalados; ela não altera os pacotes do dispositivo.
+## Análise do APK
 
-A atividade também pode ser escolhida como aplicativo de Tela inicial (HOME). Isso substitui a interface de launcher quando o usuário seleciona essa opção nas configurações do Android, mas não remove a tela de bloqueio do sistema.
+O workflow `inspect-original-apk.yml` obtém o APK da release original, decodifica os recursos e o bytecode e disponibiliza um relatório para identificar com precisão as telas e os eventos envolvidos. O APK modificado só deve ser publicado depois de validar que deriva do original e mantém o sistema do jogo.
 
-Compatibilidade mínima: Android 7.0 (API 24) ou superior.
+## Observação sobre instalação
 
-## Tecnologia de compilação
-
-- Android compileSdk: 37
-- Android targetSdk: 35
-- minSdk: 24
-- Android Gradle Plugin: 9.5.0
-- Gradle: 9.6.0
-- JDK: 17
-- AndroidX Activity: 1.13.1
-- AndroidX Core: 1.20.0
-- AndroidX Core SplashScreen: 1.2.0
-
-## Gerar APK
-
-O GitHub Actions compila automaticamente uma versão assinada e instalável quando há um push na branch main ou quando o workflow é iniciado manualmente.
-
-- Arquivo: app/build/outputs/apk/release/app-release.apk
-- Artefato do workflow: SIM-Casca-installable-APK
-- GitHub Releases: cada compilação publica uma versão de pré-lançamento com o APK.
-
-A assinatura é feita com a chave de depuração disponível no runner do CI. Isso permite instalar o APK publicado, mas uma compilação futura pode exigir desinstalar a versão anterior caso o runner gere outra chave. Para atualizações sem desinstalação, é necessária uma chave privada persistente configurada com segurança.
-
-## Próxima etapa para modificar o jogo original
-
-Para alterar o jogo Sara Is Missing original — em vez de manter uma casca separada — será necessário analisar e decompilar o APK sim_version_1-7.apk da release Sara ou obter o projeto-fonte correspondente. O projeto desta casca não altera a mecânica interna do APK original.
+Uma versão modificada e assinada novamente pode não instalar como atualização por cima da versão original, porque a assinatura é diferente. Nesse caso, o Android pode exigir a desinstalação da versão original antes da instalação da modificada. A assinatura e a compatibilidade serão verificadas no processo de publicação.
