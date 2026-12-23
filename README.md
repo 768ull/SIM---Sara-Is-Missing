@@ -16,11 +16,13 @@ Um APK comum não pode desinstalar aplicativos de sistema ou de terceiros do apa
 
 A atividade também pode ser escolhida como aplicativo de Tela inicial (HOME). Isso substitui a interface de launcher quando o usuário seleciona essa opção nas configurações do Android, mas não remove a tela de bloqueio do sistema.
 
+Compatibilidade mínima: Android 7.0 (API 24) ou superior, necessária pela versão atual do AndroidX Core utilizada.
+
 ## Tecnologia de compilação
 
 - Android compileSdk: 37
 - Android targetSdk: 37
-- minSdk: 23
+- minSdk: 24
 - Android Gradle Plugin: 9.5.0
 - Gradle: 9.6.0
 - JDK: 17
