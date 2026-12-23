@@ -177,8 +177,13 @@ public final class MainActivity extends ComponentActivity {
                 getPackageManager().queryIntentActivities(launcherIntent, 0));
 
         String ownPackage = getPackageName();
-        results.removeIf(info -> info.activityInfo == null
-                || ownPackage.equals(info.activityInfo.packageName));
+        for (int index = results.size() - 1; index >= 0; index--) {
+            ResolveInfo info = results.get(index);
+            if (info.activityInfo == null
+                    || ownPackage.equals(info.activityInfo.packageName)) {
+                results.remove(index);
+            }
+        }
 
         PackageManager packageManager = getPackageManager();
         Collator collator = Collator.getInstance();
