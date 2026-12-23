@@ -7,12 +7,12 @@ def buildName = (project.findProperty('VERSION_NAME') ?: '0.1.0-casca').toString
 
 android {
     namespace 'com.saraismissing.shell'
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         applicationId 'com.saraismissing.shell'
         minSdk 23
-        targetSdk 36
+        targetSdk 37
         versionCode buildCode
         versionName buildName
     }
