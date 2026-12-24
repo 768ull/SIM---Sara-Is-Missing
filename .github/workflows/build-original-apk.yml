@@ -79,22 +79,18 @@ jobs:
       - name: Sign modified APK with the permanent release key
         env:
           SARA_SIGNING_KEYSTORE_BASE64: ${{ secrets.SARA_SIGNING_KEYSTORE_BASE64 }}
-          SARA_SIGNING_STORE_PASSWORD: ${{ secrets.SARA_SIGNING_STORE_PASSWORD }}
-          SARA_SIGNING_KEY_ALIAS: ${{ secrets.SARA_SIGNING_KEY_ALIAS }}
-          SARA_SIGNING_KEY_PASSWORD: ${{ secrets.SARA_SIGNING_KEY_PASSWORD }}
+          SARA_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SARA_SIGNING_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
           : "${SARA_SIGNING_KEYSTORE_BASE64:?Missing GitHub Actions secret SARA_SIGNING_KEYSTORE_BASE64}"
-          : "${SARA_SIGNING_STORE_PASSWORD:?Missing GitHub Actions secret SARA_SIGNING_STORE_PASSWORD}"
-          : "${SARA_SIGNING_KEY_ALIAS:?Missing GitHub Actions secret SARA_SIGNING_KEY_ALIAS}"
-          : "${SARA_SIGNING_KEY_PASSWORD:?Missing GitHub Actions secret SARA_SIGNING_KEY_PASSWORD}"
+          : "${SARA_SIGNING_KEYSTORE_PASSWORD:?Missing GitHub Actions secret SARA_SIGNING_KEYSTORE_PASSWORD}"
           printf '%s' "$SARA_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/sara-release-v1.keystore"
           test -s "$RUNNER_TEMP/sara-release-v1.keystore"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
             --ks "$RUNNER_TEMP/sara-release-v1.keystore" \
-            --ks-key-alias "$SARA_SIGNING_KEY_ALIAS" \
-            --ks-pass env:SARA_SIGNING_STORE_PASSWORD \
-            --key-pass env:SARA_SIGNING_KEY_PASSWORD \
+            --ks-key-alias sara-release-v1 \
+            --ks-pass env:SARA_SIGNING_KEYSTORE_PASSWORD \
+            --key-pass env:SARA_SIGNING_KEYSTORE_PASSWORD \
             --out dist/Sara-Is-Missing-modificado.apk \
             dist/sara-mod-aligned.apk
 
@@ -106,7 +102,7 @@ jobs:
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/signing-info.txt
-          grep -F "Signer #1 certificate SHA-256 digest: 9e9c3b8c6d655a8d52db5cf6d81b5b214803f612b548c1aadff87fabc5495ee6" dist/signing-info.txt
+          grep -F "Signer #1 certificate SHA-256 digest: 6090a9966e9e5214d62e441afb1a7274f23ee9cfacbcac5ecc6f2a08c462e2ec" dist/signing-info.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
           grep -F "package: name='com.accurve.game23.modificado.nova3'" dist/package-info.txt
           grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
