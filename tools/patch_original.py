@@ -108,7 +108,7 @@ lock.write_text(source, encoding="utf-8")
 # should not be drawn. Grid.complete() still runs and opens the home screen.
 loading_menu = root / "smali/sengine/utils/LoadingMenu.smali"
 loading_source = loading_menu.read_text(encoding="utf-8")
-pattern = re.compile(r"(?ms)^\.method protected render\\(Lsengine/Universe;FF\\)V\n.*?^\.end method")
+pattern = re.compile(r"(?ms)^\.method protected render\(Lsengine/Universe;FF\)V\n.*?^\.end method")
 replacement = (
     ".method protected render(Lsengine/Universe;FF)V\n"
     "    .locals 0\n"
