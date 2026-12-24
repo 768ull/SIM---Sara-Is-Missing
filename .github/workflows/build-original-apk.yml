@@ -172,12 +172,13 @@ jobs:
             dist/android14-install-original.txt
             dist/android14-install-modified.txt
             dist/android14-original-package-path.txt
-            dist/android14-modified-package-path.txt
+            dist/android14-build15-package-path.txt
             dist/android14-new-package-path.txt
             dist/android14-install-new-edition.txt
             dist/android14-install-logcat.txt
             dist/android14-home-screen.png
             dist/android14-update-same-signature.txt
+            dist/android14-new-edition-pid.txt
           if-no-files-found: error
           retention-days: 30
 
