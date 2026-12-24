@@ -28,7 +28,7 @@ manifest = root / "AndroidManifest.xml"
 replace_exact(
     manifest,
     'package="com.accurve.game23"',
-    'package="com.accurve.game23.modificado"',
+    'package="com.accurve.game23.modificado.nova"',
 )
 
 # Native libraries will be stored uncompressed and page-aligned in the final
