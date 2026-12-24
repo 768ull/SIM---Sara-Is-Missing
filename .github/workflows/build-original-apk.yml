@@ -55,7 +55,7 @@ jobs:
           grep -F "Float.MAX_VALUE: disable hold gesture" work/decoded/smali/game23/Screen.smali
           grep -F "move-object v8, v2" work/decoded/smali/game23/Homescreen.smali
           grep -F "move-object v8, v1" work/decoded/smali/game23/Homescreen.smali
-          grep -F "invoke-virtual {p1, p2}, Lsengine/Entity;->attach(Lsengine/Entity;)V" work/decoded/smali/game23/LockScreen.smali
+          grep -F "invoke-virtual {p1, p3}, Lsengine/Entity;->attach(Lsengine/Entity;)V" work/decoded/smali/game23/LockScreen.smali
           grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
 
       - name: Rebuild original game APK
@@ -94,7 +94,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
-          grep -F "package: name='com.accurve.game23.modificado.nova'" dist/package-info.txt
+          grep -F "package: name='com.accurve.game23.modificado.nova2'" dist/package-info.txt
           grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee dist/manifest-info.txt
           grep -E 'android:extractNativeLibs.*(0x0|=false)' dist/manifest-info.txt
@@ -158,6 +158,7 @@ jobs:
             dist/android14-original-package-path.txt
             dist/android14-modified-package-path.txt
             dist/android14-install-logcat.txt
+            dist/android14-home-screen.png
             dist/android14-update-same-signature.txt
           if-no-files-found: error
           retention-days: 30
@@ -169,8 +170,8 @@ jobs:
           name: Sara Is Missing — cópia independente modificada — build ${{ github.run_number }}
           body: |
             Modificação feita a partir do APK original sim_version_1-7.apk.
-            Identificador independente: com.accurve.game23.modificado.nova — pode coexistir com o aplicativo original.
-            Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, a tela de bloqueio e o gesto de manter pressionado com indicador circular.
+            Identificador independente: com.accurve.game23.modificado.nova2 — pode coexistir com o aplicativo original.
+            Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, ignora o destino da tela de bloqueio e conecta diretamente à tela inicial do telefone fictício, além de desativar o gesto de manter pressionado com indicador circular.
             As bibliotecas nativas ficam sem compressão e com alinhamento de página de 16 KiB para compatibilidade de carregamento.
             O toque normal permanece ativo.
             Teste automatizado aprovado no emulador Android 14: instalação do original e da cópia lado a lado, inicialização do jogo e reinstalação usando a mesma assinatura. Não houve teste em aparelho físico.
