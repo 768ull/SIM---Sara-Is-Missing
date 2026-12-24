@@ -25,7 +25,8 @@ O workflow baixa a versão original, verifica seu SHA-256, aplica as alteraçõe
 
 ## Compatibilidade de instalação
 
-O APKTool recompila as bibliotecas JNI nativas e pode comprimi-las. O manifesto define explicitamente `android:extractNativeLibs="true"` para que o Android extraia essas bibliotecas ao instalar. O workflow confere também o manifesto já compilado dentro do APK e verifica a presença das bibliotecas nativas de cada arquitetura. A publicação não depende de emulador: são feitas verificações estáticas de integridade ZIP, alinhamento, assinatura, identificador de pacote e manifesto.
+O APKTool recompila as bibliotecas JNI nativas e pode comprimi-las. O manifesto define explicitamente `android:extractNativeLibs="true"` para que o Android extraia essas bibliotecas ao instalar. O workflow verifica o manifesto compilado dentro do APK, a presença das bibliotecas nativas das arquiteturas suportadas, a integridade ZIP, o alinhamento, a assinatura e o identificador do pacote. A publicação não depende de emulador.
+
 
 ## Instalação e atualizações
 
