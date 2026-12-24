@@ -133,44 +133,7 @@ jobs:
           profile: pixel_2
           emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
-          script: |
-            set -euo pipefail
-            APK="dist/Sara-Is-Missing-modificado.apk"
-            mkdir -p dist
-            adb wait-for-device
-            for attempt in $(seq 1 60); do
-              booted="$(adb shell getprop sys.boot_completed | tr -d '\r')"
-              if [ "$booted" = "1" ]; then
-                break
-              fi
-              sleep 2
-            done
-            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
-
-            echo "Android emulator:"
-            adb shell getprop ro.build.version.release
-            adb shell getprop ro.build.version.sdk
-
-            echo "Installing the untouched original APK..."
-            adb install work/sim_version_1-7.apk | tee dist/android14-install-original.txt
-
-            echo "Installing the modified APK as a separate package..."
-            adb install "$APK" | tee dist/android14-install-modified.txt
-
-            adb shell pm path com.accurve.game23 | tee dist/android14-original-package-path.txt
-            adb shell pm path com.accurve.game23.modificado | tee dist/android14-modified-package-path.txt
-            grep -q 'com.accurve.game23' dist/android14-original-package-path.txt
-            grep -q 'com.accurve.game23.modificado' dist/android14-modified-package-path.txt
-
-            echo "Launching modified game..."
-            adb shell monkey -p com.accurve.game23.modificado 1
-            sleep 8
-            adb shell pidof com.accurve.game23.modificado
-            adb logcat -d -t 3000 > dist/android14-install-logcat.txt
-
-            echo "Checking an in-place reinstall of the same signed APK..."
-            adb install -r "$APK" | tee dist/android14-update-same-signature.txt
-            echo "Android 14 clean install, coexistence, launch and same-signature update checks passed."
+          script: bash tools/test_install_android14.sh
 
       - name: Remove obsolete standalone-shell releases
         env:
