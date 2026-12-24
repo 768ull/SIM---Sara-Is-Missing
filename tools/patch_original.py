@@ -31,12 +31,12 @@ replace_exact(
     'package="com.accurve.game23.modificado"',
 )
 
-# apktool recompresses the original native .so libraries. Explicitly request
-# PackageManager extraction so compressed JNI libraries remain installable.
+# Native libraries will be stored uncompressed and page-aligned in the final
+# APK, so Android can load them directly instead of extracting compressed .so.
 replace_exact(
     manifest,
     '<application android:allowBackup="true"',
-    '<application android:extractNativeLibs="true" android:allowBackup="true"',
+    '<application android:extractNativeLibs="false" android:allowBackup="true"',
 )
 
 screen = root / "smali/game23/Screen.smali"
