@@ -132,7 +132,7 @@ jobs:
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/signing-info.txt
-          grep -F "Signer #1 certificate SHA-256 digest: 6090a9966e9e5214d62e441afb1a7274f23ee9cfacbcac5ecc6f2a08c462e2ec" dist/signing-info.txt
+          grep -F "Signer #1 certificate SHA-256 digest: 7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244" dist/signing-info.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
           grep -F "package: name='com.accurve.game23.modificado.nova4'" dist/package-info.txt
           grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
