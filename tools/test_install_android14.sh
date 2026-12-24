@@ -24,14 +24,14 @@ echo "Installing modified APK as a separate package..."
 adb install "$APK" | tee dist/android14-install-modified.txt
 
 adb shell pm path com.accurve.game23 | tee dist/android14-original-package-path.txt
-adb shell pm path com.accurve.game23.modificado | tee dist/android14-modified-package-path.txt
+adb shell pm path com.accurve.game23.modificado.nova | tee dist/android14-modified-package-path.txt
 grep -q 'com.accurve.game23' dist/android14-original-package-path.txt
-grep -q 'com.accurve.game23.modificado' dist/android14-modified-package-path.txt
+grep -q 'com.accurve.game23.modificado.nova' dist/android14-modified-package-path.txt
 
 echo "Launching the modified game..."
-adb shell monkey -p com.accurve.game23.modificado 1
+adb shell monkey -p com.accurve.game23.modificado.nova 1
 sleep 8
-adb shell pidof com.accurve.game23.modificado | tee dist/android14-modified-pid.txt
+adb shell pidof com.accurve.game23.modificado.nova | tee dist/android14-modified-pid.txt
 test -s dist/android14-modified-pid.txt
 
 echo "Checking reinstall/update with the same signing certificate..."
