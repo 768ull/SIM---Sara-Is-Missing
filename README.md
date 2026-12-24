@@ -21,7 +21,7 @@ Os recursos e classes internas que ainda são necessários para estabilidade per
 
 ## Construção
 
-O workflow baixa a versão original e a Build 15, verifica os artefatos, aplica as alterações, recompila e alinha o APK. A assinatura desta nova edição é feita com o keystore permanente fornecido pelos segredos `SARA_SIGNING_KEYSTORE_BASE64`, `SARA_SIGNING_STORE_PASSWORD`, `SARA_SIGNING_KEY_ALIAS` e `SARA_SIGNING_KEY_PASSWORD`. O certificado final precisa ser exatamente `9e9c3b8c6d655a8d52db5cf6d81b5b214803f612b548c1aadff87fabc5495ee6`. O workflow é iniciado manualmente depois que esses quatro segredos forem cadastrados e falha sem publicar APK se estiverem ausentes ou divergentes. Se os segredos estiverem ausentes ou a assinatura for diferente, a compilação falha e não publica um APK com uma nova chave.
+O workflow baixa a versão original e a Build 15, verifica os artefatos, aplica as alterações, recompila e alinha o APK. A assinatura desta nova edição é feita com o keystore permanente fornecido pelos segredos `SARA_SIGNING_KEYSTORE_BASE64`, `SARA_SIGNING_STORE_PASSWORD`, `SARA_SIGNING_KEY_ALIAS` e `SARA_SIGNING_KEY_PASSWORD`. O certificado final precisa ser exatamente `9e9c3b8c6d655a8d52db5cf6d81b5b214803f612b548c1aadff87fabc5495ee6`. O workflow é iniciado manualmente depois que esses quatro segredos forem cadastrados e falha sem publicar APK se estiverem ausentes ou divergentes.
 
 ## Compatibilidade de instalação
 
