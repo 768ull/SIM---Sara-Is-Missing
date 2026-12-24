@@ -173,7 +173,7 @@ jobs:
             Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, a tela de bloqueio e o gesto de manter pressionado com indicador circular.
             As bibliotecas nativas ficam sem compressão e com alinhamento de página de 16 KiB para compatibilidade de carregamento.
             O toque normal permanece ativo.
-            A publicação depende de verificações estáticas do pacote APK; não houve instalação em aparelho físico.
+            Teste automatizado aprovado no emulador Android 14: instalação do original e da cópia lado a lado, inicialização do jogo e reinstalação usando a mesma assinatura. Não houve teste em aparelho físico.
           prerelease: true
           files: dist/Sara-Is-Missing-modificado.apk
         env:
