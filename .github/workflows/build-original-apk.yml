@@ -22,23 +22,27 @@ jobs:
         env:
           SARA_SIGNING_KEYSTORE_BASE64: ${{ secrets.SARA_SIGNING_KEYSTORE_BASE64 }}
           SARA_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SARA_SIGNING_KEYSTORE_PASSWORD }}
+          SARA_SIGNING_KEY_ALIAS: ${{ secrets.SARA_SIGNING_KEY_ALIAS }}
+          SARA_SIGNING_KEY_PASSWORD: ${{ secrets.SARA_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           : "${SARA_SIGNING_KEYSTORE_BASE64:?Missing GitHub Actions secret SARA_SIGNING_KEYSTORE_BASE64}"
           : "${SARA_SIGNING_KEYSTORE_PASSWORD:?Missing GitHub Actions secret SARA_SIGNING_KEYSTORE_PASSWORD}"
+          : "${SARA_SIGNING_KEY_ALIAS:?Missing GitHub Actions secret SARA_SIGNING_KEY_ALIAS}"
+          : "${SARA_SIGNING_KEY_PASSWORD:?Missing GitHub Actions secret SARA_SIGNING_KEY_PASSWORD}"
 
-          KEYSTORE="$RUNNER_TEMP/sara-release-v1.keystore"
+          KEYSTORE="$RUNNER_TEMP/sara-release-v2.jks"
           printf '%s' "$SARA_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE"
 
           keytool -list -keystore "$KEYSTORE" \
             -storepass "$SARA_SIGNING_KEYSTORE_PASSWORD" \
-            -alias sara-release-v1 >/dev/null
+            -alias "$SARA_SIGNING_KEY_ALIAS" >/dev/null
 
           CERT_SHA="$(keytool -list -v -keystore "$KEYSTORE" \
             -storepass "$SARA_SIGNING_KEYSTORE_PASSWORD" \
-            -alias sara-release-v1 | awk -F': ' '/SHA256:/{gsub(":","",$2); print tolower($2); exit}')"
-          EXPECTED_SHA="6090a9966e9e5214d62e441afb1a7274f23ee9cfacbcac5ecc6f2a08c462e2ec"
+            -alias "$SARA_SIGNING_KEY_ALIAS" | awk -F': ' '/SHA256:/{gsub(":","",$2); print tolower($2); exit}')"
+          EXPECTED_SHA="7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244"
           if [ "$CERT_SHA" != "$EXPECTED_SHA" ]; then
             echo "::error title=Wrong signing key::The keystore certificate does not match the expected permanent Sara Is Missing key."
             exit 1
@@ -107,13 +111,16 @@ jobs:
       - name: Sign modified APK with the validated permanent release key
         env:
           SARA_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SARA_SIGNING_KEYSTORE_PASSWORD }}
+          SARA_SIGNING_KEY_ALIAS: ${{ secrets.SARA_SIGNING_KEY_ALIAS }}
+          SARA_SIGNING_KEY_PASSWORD: ${{ secrets.SARA_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
-            --ks "$RUNNER_TEMP/sara-release-v1.keystore" \
-            --ks-key-alias sara-release-v1 \
+            --ks "$RUNNER_TEMP/sara-release-v2.jks" \
+            --ks-type JKS \
+            --ks-key-alias "$SARA_SIGNING_KEY_ALIAS" \
             --ks-pass env:SARA_SIGNING_KEYSTORE_PASSWORD \
-            --key-pass env:SARA_SIGNING_KEYSTORE_PASSWORD \
+            --key-pass env:SARA_SIGNING_KEY_PASSWORD \
             --out dist/Sara-Is-Missing-modificado.apk \
             dist/sara-mod-aligned.apk
 
@@ -127,7 +134,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/signing-info.txt
           grep -F "Signer #1 certificate SHA-256 digest: 6090a9966e9e5214d62e441afb1a7274f23ee9cfacbcac5ecc6f2a08c462e2ec" dist/signing-info.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
-          grep -F "package: name='com.accurve.game23.modificado.nova3'" dist/package-info.txt
+          grep -F "package: name='com.accurve.game23.modificado.nova4'" dist/package-info.txt
           grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee dist/manifest-info.txt
           grep -E 'android:extractNativeLibs.*(0x0|=false)' dist/manifest-info.txt
@@ -208,7 +215,7 @@ jobs:
           name: Sara Is Missing — cópia independente modificada — build ${{ github.run_number }}
           body: |
             Modificação feita a partir do APK original sim_version_1-7.apk.
-            Identificador independente: com.accurve.game23.modificado.nova3 — pode coexistir com o aplicativo original, com a Build 15 e com versões modificadas anteriores.
+            Identificador independente: com.accurve.game23.modificado.nova4 — pode coexistir com o aplicativo original, com a Build 15 e com versões modificadas anteriores.
             Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, ignora o destino da tela de bloqueio e conecta diretamente à tela inicial do telefone fictício, além de desativar o gesto de manter pressionado com indicador circular.
             As bibliotecas nativas ficam sem compressão e com alinhamento de página de 16 KiB para compatibilidade de carregamento.
             O toque normal permanece ativo.
