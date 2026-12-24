@@ -29,19 +29,19 @@ grep -q 'com.accurve.game23' dist/android14-original-package-path.txt
 grep -q 'com.accurve.game23.modificado.nova' dist/android14-build15-package-path.txt
 
 echo "Installing the new permanent-signature edition beside Build 15..."
-adb install "$APK" | tee dist/android14-install-new-edition.txt
-adb shell pm path com.accurve.game23.modificado.nova4 | tee dist/android14-new-package-path.txt
-grep -q 'com.accurve.game23.modificado.nova4' dist/android14-new-package-path.txt
+adb install --no-incremental "$APK" | tee dist/android14-install-new-edition.txt
+adb shell pm path com.accurve.game23.modificado.nova5 | tee dist/android14-new-package-path.txt
+grep -q 'com.accurve.game23.modificado.nova5' dist/android14-new-package-path.txt
 
 echo "Reinstalling the new edition to verify its persistent signing key..."
-adb install -r "$APK" | tee dist/android14-update-same-signature.txt
+adb install --no-incremental -r "$APK" | tee dist/android14-update-same-signature.txt
 
 echo "Launching the new modified game..."
-adb shell monkey -p com.accurve.game23.modificado.nova4 1
+adb shell monkey -p com.accurve.game23.modificado.nova5 1
 sleep 12
 adb exec-out screencap -p > dist/android14-home-screen.png
 test -s dist/android14-home-screen.png
-adb shell pidof com.accurve.game23.modificado.nova4 | tee dist/android14-new-edition-pid.txt
+adb shell pidof com.accurve.game23.modificado.nova5 | tee dist/android14-new-edition-pid.txt
 test -s dist/android14-new-edition-pid.txt
 
 echo "PASS: original, Build 15 and new edition coexist; new edition reinstall uses the same persistent certificate."

@@ -97,18 +97,18 @@ jobs:
           grep -F "move-object v8, v2" work/decoded/smali/game23/Homescreen.smali
           grep -F "move-object v8, v1" work/decoded/smali/game23/Homescreen.smali
           grep -F "invoke-virtual {p1, p3}, Lsengine/Entity;->attach(Lsengine/Entity;)V" work/decoded/smali/game23/LockScreen.smali
-          grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
+          grep -F 'android:extractNativeLibs="true"' work/decoded/AndroidManifest.xml
 
       - name: Rebuild original game APK
         run: |
           set -euo pipefail
           apktool b work/decoded -o dist/sara-mod-unsigned.apk
 
-      - name: Store native libraries and page-align APK
+      - name: Compress native libraries for Android package installer
         run: |
           set -euo pipefail
           python3 tools/prepare_native_libs.py dist/sara-mod-unsigned.apk dist/sara-mod-native.apk
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 -f -v 4 \
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f -v 4 \
             dist/sara-mod-native.apk dist/sara-mod-aligned.apk
 
       - name: Sign modified APK with the validated permanent release key
@@ -133,23 +133,23 @@ jobs:
           APK="dist/Sara-Is-Missing-modificado.apk"
           test -s "$APK"
           unzip -t "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/signing-info.txt
           grep -F "Signer #1 certificate SHA-256 digest: 7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244" dist/signing-info.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
-          grep -F "package: name='com.accurve.game23.modificado.nova4'" dist/package-info.txt
-          grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
+          grep -F "package: name='com.accurve.game23.modificado.nova5'" dist/package-info.txt
+          grep -F 'android:extractNativeLibs="true"' work/decoded/AndroidManifest.xml
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee dist/manifest-info.txt
-          grep -E 'android:extractNativeLibs.*(0x0|=false)' dist/manifest-info.txt
+          grep -E 'android:extractNativeLibs.*(0xffffffff|=true)' dist/manifest-info.txt
           python3 - "$APK" <<'PY'
           import sys, zipfile
           apk = sys.argv[1]
           with zipfile.ZipFile(apk) as z:
               native = [i for i in z.infolist() if i.filename.startswith("lib/") and i.filename.endswith(".so")]
               assert native, "No native libraries in APK"
-              compressed = [i.filename for i in native if i.compress_type != zipfile.ZIP_STORED]
-              assert not compressed, "Compressed native libraries: " + ", ".join(compressed)
-              print(f"Verified {len(native)} uncompressed native libraries.")
+              uncompressed = [i.filename for i in native if i.compress_type != zipfile.ZIP_DEFLATED]
+              assert not uncompressed, "Native libraries not compressed for installer extraction: " + ", ".join(uncompressed)
+              print(f"Verified {len(native)} compressed native libraries.")
           PY
           unzip -Z -1 "$APK" | grep -E '^lib/(arm64-v8a|armeabi-v7a|armeabi|x86|x86_64)/[^/]+[.]so$' | tee dist/native-libraries.txt
           test -s dist/native-libraries.txt
@@ -218,9 +218,9 @@ jobs:
           name: Sara Is Missing — cópia independente modificada — build ${{ github.run_number }}
           body: |
             Modificação feita a partir do APK original sim_version_1-7.apk.
-            Identificador independente: com.accurve.game23.modificado.nova4 — pode coexistir com o aplicativo original, com a Build 15 e com versões modificadas anteriores.
+            Identificador independente: com.accurve.game23.modificado.nova5 — pode coexistir com o aplicativo original, com a Build 15 e com versões modificadas anteriores.
             Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, ignora o destino da tela de bloqueio e conecta diretamente à tela inicial do telefone fictício, além de desativar o gesto de manter pressionado com indicador circular.
-            As bibliotecas nativas ficam sem compressão e com alinhamento de página de 16 KiB para compatibilidade de carregamento.
+            As bibliotecas nativas são compactadas e extraídas pelo instalador padrão do Android (extractNativeLibs=true); o APK recebe alinhamento ZIP comum.
             O toque normal permanece ativo.
             Teste automatizado no emulador Android 14: instalação do original, da Build 15 e desta nova edição lado a lado; reinstalação da nova edição usando o mesmo certificado fixo. Não houve teste em aparelho físico.
           prerelease: true

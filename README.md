@@ -5,9 +5,9 @@ Este projeto reconstrói o APK original do jogo Sara Is Missing e cria uma cópi
 ## Identidade dos dois aplicativos
 
 - Original: `com.accurve.game23`
-- Cópia modificada: `com.accurve.game23.modificado.nova4`
+- Cópia modificada: `com.accurve.game23.modificado.nova5`
 
-Esta é uma nova edição com assinatura permanente própria, pois a chave privada da Build 15 não foi preservada. O package ID desta edição é `com.accurve.game23.modificado.nova4`, diferente da Build 15, para permitir que as duas fiquem instaladas simultaneamente. O certificado SHA-256 fixo desta nova edição é `7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244`. As próximas versões usarão exatamente o mesmo keystore e o workflow rejeitará qualquer certificado diferente.
+Esta é uma nova edição com assinatura permanente própria, pois a chave privada da Build 15 não foi preservada. O package ID desta edição é `com.accurve.game23.modificado.nova5`, diferente da Build 15, para permitir que as duas fiquem instaladas simultaneamente. O certificado SHA-256 fixo desta nova edição é `7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244`. As próximas versões usarão exatamente o mesmo keystore e o workflow rejeitará qualquer certificado diferente.
 
 ## Modificações na cópia
 
@@ -21,14 +21,14 @@ Os recursos e classes internas que ainda são necessários para estabilidade per
 
 ## Construção
 
-O workflow baixa a versão original e a Build 15, verifica os artefatos, aplica as alterações, recompila e alinha o APK. A assinatura desta nova edição é feita com o keystore permanente fornecido pelos segredos `SARA_SIGNING_KEYSTORE_BASE64`, `SARA_SIGNING_KEYSTORE_PASSWORD`, `SARA_SIGNING_KEY_ALIAS` e `SARA_SIGNING_KEY_PASSWORD`. O certificado final precisa ser exatamente `7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244`. O workflow é iniciado manualmente depois que os quatro segredos forem cadastrados e falha sem publicar APK se estiverem ausentes ou divergentes.
+O workflow baixa a versão original e a Build 15, verifica os artefatos, aplica as alterações, recompila, compacta as bibliotecas nativas e alinha o APK. A assinatura desta nova edição é feita com o keystore permanente fornecido pelos segredos `SARA_SIGNING_KEYSTORE_BASE64`, `SARA_SIGNING_KEYSTORE_PASSWORD`, `SARA_SIGNING_KEY_ALIAS` e `SARA_SIGNING_KEY_PASSWORD`. O certificado final precisa ser exatamente `7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244`. O workflow é iniciado manualmente depois que os quatro segredos forem cadastrados e falha sem publicar APK se estiverem ausentes ou divergentes.
 
 ## Compatibilidade de instalação
 
-O APK final mantém `android:extractNativeLibs="false"` e armazena as bibliotecas `.so` sem compressão, alinhadas em limites de página de 16 KiB. Isso permite que o Android carregue as bibliotecas nativas diretamente do APK, sem depender da extração de arquivos comprimidos durante a instalação. O workflow verifica essa condição, a presença das bibliotecas para as arquiteturas incluídas, a integridade ZIP, o alinhamento e a assinatura. A publicação não depende de emulador.
+O APK final usa `android:extractNativeLibs="true"` e bibliotecas `.so` compactadas, permitindo que o instalador padrão do Android extraia as bibliotecas durante a instalação. O workflow verifica essa configuração, a presença das bibliotecas para as arquiteturas incluídas, a integridade ZIP, o alinhamento e a assinatura. O teste do emulador usa instalação sem modo incremental para se aproximar do fluxo normal do instalador do telefone.
 
 ## Instalação e atualizações
 
-A nova edição `nova4` pode ficar instalada junto do aplicativo original e da Build 15, pois usa um identificador de pacote diferente. Ela não é uma atualização sobre a Build 15: a chave privada antiga foi descartada pelo workflow original e não pode ser recuperada do APK. Esta edição inicia uma identidade de assinatura permanente nova; as próximas versões com o mesmo package ID usarão o mesmo keystore. Faça backup seguro do arquivo JKS e mantenha os quatro segredos no GitHub. Nunca publique o JKS ou o conteúdo Base64 no repositório.
+A nova edição `nova5` pode ficar instalada junto do aplicativo original e da Build 15, pois usa um identificador de pacote diferente. Ela não é uma atualização sobre a Build 15: a chave privada antiga foi descartada pelo workflow original e não pode ser recuperada do APK. Esta edição inicia uma identidade de assinatura permanente nova; as próximas versões com o mesmo package ID usarão o mesmo keystore. Faça backup seguro do arquivo JKS e mantenha os quatro segredos no GitHub. Nunca publique o JKS ou o conteúdo Base64 no repositório.
 
 **Importante:** baixar o arquivo de segredos não cadastra os valores automaticamente no GitHub. É necessário criar manualmente os quatro Repository secrets em Settings → Secrets and variables → Actions antes de executar o workflow. O workflow agora verifica isso no início, antes de reconstruir o APK.

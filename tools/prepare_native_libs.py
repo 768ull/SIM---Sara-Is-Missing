@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Store JNI shared libraries without compression before zipalign/apksigner.
+"""Compress JNI libraries so Android's package installer extracts them normally.
 
-Android can then memory-map the native libraries directly from the APK. The
-final zipalign step applies 16 KiB page alignment to these uncompressed files.
+This pairs with android:extractNativeLibs="true" for broad compatibility with
+OEM package installers. APK zip entries are aligned separately with zipalign.
 """
 from pathlib import Path
 import sys
@@ -22,26 +22,25 @@ with zipfile.ZipFile(source, "r") as src:
         for info in src.infolist():
             data = src.read(info)
             if info.filename.startswith("lib/") and info.filename.endswith(".so"):
-                info.compress_type = zipfile.ZIP_STORED
-                # Remove stale local extra fields; zipalign will add the
-                # correct padding for the selected native-library page size.
+                info.compress_type = zipfile.ZIP_DEFLATED
                 info.extra = b""
+                dst.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
                 native_count += 1
-            dst.writestr(info, data, compress_type=info.compress_type)
+            else:
+                dst.writestr(info, data, compress_type=info.compress_type)
 
 if native_count == 0:
     destination.unlink(missing_ok=True)
     raise SystemExit("No native .so libraries found in the rebuilt APK")
 
 with zipfile.ZipFile(destination, "r") as check:
-    compressed = [
-        info.filename
-        for info in check.infolist()
+    native = [
+        info for info in check.infolist()
         if info.filename.startswith("lib/") and info.filename.endswith(".so")
-        and info.compress_type != zipfile.ZIP_STORED
     ]
-if compressed:
+    uncompressed = [info.filename for info in native if info.compress_type != zipfile.ZIP_DEFLATED]
+if uncompressed:
     destination.unlink(missing_ok=True)
-    raise SystemExit("Native libraries are still compressed: " + ", ".join(compressed))
+    raise SystemExit("Native libraries were not compressed: " + ", ".join(uncompressed))
 
-print(f"Prepared {native_count} uncompressed native libraries.")
+print(f"Prepared {native_count} compressed native libraries for Android installer extraction.")

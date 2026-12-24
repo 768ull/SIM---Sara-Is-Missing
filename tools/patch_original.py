@@ -28,15 +28,15 @@ manifest = root / "AndroidManifest.xml"
 replace_exact(
     manifest,
     'package="com.accurve.game23"',
-    'package="com.accurve.game23.modificado.nova4"',
+    'package="com.accurve.game23.modificado.nova5"',
 )
 
-# Native libraries will be stored uncompressed and page-aligned in the final
-# APK, so Android can load them directly instead of extracting compressed .so.
+# Use Android's conventional native-library extraction path for broad OEM
+# package-installer compatibility, including the user's Android 14 device.
 replace_exact(
     manifest,
     '<application android:allowBackup="true"',
-    '<application android:extractNativeLibs="false" android:allowBackup="true"',
+    '<application android:extractNativeLibs="true" android:allowBackup="true"',
 )
 
 screen = root / "smali/game23/Screen.smali"
