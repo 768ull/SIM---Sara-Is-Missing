@@ -5,9 +5,9 @@ Este projeto reconstrói o APK original do jogo Sara Is Missing e cria uma cópi
 ## Identidade dos dois aplicativos
 
 - Original: `com.accurve.game23`
-- Cópia modificada: `com.accurve.game23.modificado.nova3`
+- Cópia modificada: `com.accurve.game23.modificado.nova4`
 
-Esta é uma nova edição com assinatura permanente própria, pois a chave privada da Build 15 não foi preservada. O package ID desta edição é `com.accurve.game23.modificado.nova3`, diferente da Build 15, para permitir que as duas fiquem instaladas simultaneamente. O certificado SHA-256 fixo desta nova edição é `6090a9966e9e5214d62e441afb1a7274f23ee9cfacbcac5ecc6f2a08c462e2ec`. As próximas versões usarão exatamente o mesmo keystore e o workflow rejeitará qualquer certificado diferente.
+Esta é uma nova edição com assinatura permanente própria, pois a chave privada da Build 15 não foi preservada. O package ID desta edição é `com.accurve.game23.modificado.nova4`, diferente da Build 15, para permitir que as duas fiquem instaladas simultaneamente. O certificado SHA-256 fixo desta nova edição é `7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244`. As próximas versões usarão exatamente o mesmo keystore e o workflow rejeitará qualquer certificado diferente.
 
 ## Modificações na cópia
 
@@ -21,7 +21,7 @@ Os recursos e classes internas que ainda são necessários para estabilidade per
 
 ## Construção
 
-O workflow baixa a versão original e a Build 15, verifica os artefatos, aplica as alterações, recompila e alinha o APK. A assinatura desta nova edição é feita com o keystore permanente fornecido pelos segredos `SARA_SIGNING_KEYSTORE_BASE64` e `SARA_SIGNING_KEYSTORE_PASSWORD`. O certificado final precisa ser exatamente `6090a9966e9e5214d62e441afb1a7274f23ee9cfacbcac5ecc6f2a08c462e2ec`. O workflow é iniciado manualmente depois que esses quatro segredos forem cadastrados e falha sem publicar APK se estiverem ausentes ou divergentes.
+O workflow baixa a versão original e a Build 15, verifica os artefatos, aplica as alterações, recompila e alinha o APK. A assinatura desta nova edição é feita com o keystore permanente fornecido pelos segredos `SARA_SIGNING_KEYSTORE_BASE64`, `SARA_SIGNING_KEYSTORE_PASSWORD`, `SARA_SIGNING_KEY_ALIAS` e `SARA_SIGNING_KEY_PASSWORD`. O certificado final precisa ser exatamente `7c3c698bf48a7671b3d2a65de28d7bb35404c8f91b93bfde1a29a71f841ce244`. O workflow é iniciado manualmente depois que os quatro segredos forem cadastrados e falha sem publicar APK se estiverem ausentes ou divergentes.
 
 ## Compatibilidade de instalação
 
@@ -29,6 +29,6 @@ O APK final mantém `android:extractNativeLibs="false"` e armazena as biblioteca
 
 ## Instalação e atualizações
 
-A nova edição `nova3` pode ficar instalada junto do aplicativo original e da Build 15, pois usa um identificador de pacote diferente. Ela não é uma atualização sobre a Build 15: a chave privada antiga foi descartada pelo workflow original e não pode ser recuperada do APK. Esta edição inicia uma identidade de assinatura permanente nova; as próximas versões com o mesmo package ID usarão o mesmo keystore. Faça backup seguro do arquivo JKS e mantenha os dois segredos no GitHub. Nunca publique o JKS ou o conteúdo Base64 no repositório.
+A nova edição `nova4` pode ficar instalada junto do aplicativo original e da Build 15, pois usa um identificador de pacote diferente. Ela não é uma atualização sobre a Build 15: a chave privada antiga foi descartada pelo workflow original e não pode ser recuperada do APK. Esta edição inicia uma identidade de assinatura permanente nova; as próximas versões com o mesmo package ID usarão o mesmo keystore. Faça backup seguro do arquivo JKS e mantenha os quatro segredos no GitHub. Nunca publique o JKS ou o conteúdo Base64 no repositório.
 
-**Importante:** baixar o arquivo de segredos não cadastra os valores automaticamente no GitHub. É necessário criar manualmente os dois Repository secrets em Settings → Secrets and variables → Actions antes de executar o workflow. O workflow agora verifica isso no início, antes de reconstruir o APK.
+**Importante:** baixar o arquivo de segredos não cadastra os valores automaticamente no GitHub. É necessário criar manualmente os quatro Repository secrets em Settings → Secrets and variables → Actions antes de executar o workflow. O workflow agora verifica isso no início, antes de reconstruir o APK.
