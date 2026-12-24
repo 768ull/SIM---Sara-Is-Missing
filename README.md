@@ -21,13 +21,12 @@ Os recursos e classes internas que ainda são necessários para estabilidade per
 
 ## Construção
 
-O workflow baixa a versão original, verifica seu SHA-256, aplica as alterações, muda o identificador de pacote, recompila, alinha e assina o APK. Antes da publicação confere a integridade ZIP, alinhamento, assinatura e confirma que o package ID é `com.accurve.game23.modificado`, diferente do original.
+O workflow baixa a versão original, verifica seu SHA-256, aplica as alterações, muda o identificador de pacote, recompila, alinha e assina o APK. Antes da publicação confere a integridade ZIP, o alinhamento de 16 KiB, a assinatura, o package ID e o armazenamento sem compressão de todas as bibliotecas JNI.
 
 ## Compatibilidade de instalação
 
-O APKTool recompila as bibliotecas JNI nativas e pode comprimi-las. O manifesto define explicitamente `android:extractNativeLibs="true"` para que o Android extraia essas bibliotecas ao instalar. O workflow verifica o manifesto compilado dentro do APK, a presença das bibliotecas nativas das arquiteturas suportadas, a integridade ZIP, o alinhamento, a assinatura e o identificador do pacote. A publicação não depende de emulador.
-
+O APK final mantém `android:extractNativeLibs="false"` e armazena as bibliotecas `.so` sem compressão, alinhadas em limites de página de 16 KiB. Isso permite que o Android carregue as bibliotecas nativas diretamente do APK, sem depender da extração de arquivos comprimidos durante a instalação. O workflow verifica essa condição, a presença das bibliotecas para as arquiteturas incluídas, a integridade ZIP, o alinhamento e a assinatura. A publicação não depende de emulador.
 
 ## Instalação e atualizações
 
-A cópia modificada pode ficar instalada junto do original, pois usa package ID diferente. A chave de assinatura desta compilação é privada ao processo de build. Se for gerada uma nova chave numa compilação futura, o Android poderá impedir uma atualização direta da cópia existente; para futuras atualizações sem reinstalação, a chave deve ser mantida de forma persistente e protegida nas configurações de secrets do GitHub.
+A cópia modificada pode ficar instalada junto do original, pois usa package ID diferente. A chave de assinatura desta compilação é privada ao processo de build. Para futuras atualizações sem reinstalação, a chave deve ser mantida de forma persistente e protegida nas configurações de secrets do GitHub.
