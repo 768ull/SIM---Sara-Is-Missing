@@ -5,9 +5,9 @@ Este projeto reconstrói o APK original do jogo Sara Is Missing e cria uma cópi
 ## Identidade dos dois aplicativos
 
 - Original: `com.accurve.game23`
-- Cópia modificada: `com.accurve.game23.modificado.nova`
+- Cópia modificada: `com.accurve.game23.modificado.nova3`
 
-O identificador da cópia modificada permanece fixo em `com.accurve.game23.modificado.nova`, o mesmo da Build 15. O certificado esperado também é fixo: SHA-256 `9d96f65902f033352940d810accb99605ed2ae3912d533abb0a5301f9fe4c4b9`. O workflow não cria chaves automaticamente; ele só assina se receber o keystore persistente da Build 15 pelos GitHub Actions Secrets e interrompe a publicação se o certificado não coincidir.
+Esta é uma nova edição com assinatura permanente própria, pois a chave privada da Build 15 não foi preservada. O package ID desta edição é `com.accurve.game23.modificado.nova3`, diferente da Build 15, para permitir que as duas fiquem instaladas simultaneamente. O certificado SHA-256 fixo desta nova edição é `9e9c3b8c6d655a8d52db5cf6d81b5b214803f612b548c1aadff87fabc5495ee6`. As próximas versões usarão exatamente o mesmo keystore e o workflow rejeitará qualquer certificado diferente.
 
 ## Modificações na cópia
 
@@ -21,7 +21,7 @@ Os recursos e classes internas que ainda são necessários para estabilidade per
 
 ## Construção
 
-O workflow baixa a versão original e a Build 15, verifica seus hashes/certificado, aplica as alterações, recompila e alinha o APK. A assinatura é feita exclusivamente com o keystore fixo fornecido pelos segredos `SARA_SIGNING_KEYSTORE_BASE64`, `SARA_SIGNING_STORE_PASSWORD`, `SARA_SIGNING_KEY_ALIAS` e `SARA_SIGNING_KEY_PASSWORD`. Ele confere se o certificado final é exatamente o SHA-256 da Build 15 e testa a atualização da própria Build 15 no emulador Android 14. Se os segredos estiverem ausentes ou a assinatura for diferente, a compilação falha e não publica um APK com uma nova chave.
+O workflow baixa a versão original e a Build 15, verifica os artefatos, aplica as alterações, recompila e alinha o APK. A assinatura desta nova edição é feita com o keystore permanente fornecido pelos segredos `SARA_SIGNING_KEYSTORE_BASE64`, `SARA_SIGNING_STORE_PASSWORD`, `SARA_SIGNING_KEY_ALIAS` e `SARA_SIGNING_KEY_PASSWORD`. O certificado final precisa ser exatamente `9e9c3b8c6d655a8d52db5cf6d81b5b214803f612b548c1aadff87fabc5495ee6`. O workflow é iniciado manualmente depois que esses quatro segredos forem cadastrados e falha sem publicar APK se estiverem ausentes ou divergentes. Se os segredos estiverem ausentes ou a assinatura for diferente, a compilação falha e não publica um APK com uma nova chave.
 
 ## Compatibilidade de instalação
 
@@ -29,4 +29,4 @@ O APK final mantém `android:extractNativeLibs="false"` e armazena as biblioteca
 
 ## Instalação e atualizações
 
-A cópia modificada pode ficar instalada junto do original, pois usa package ID diferente. A chave privada da Build 15 não foi incluída no artefato nem armazenada pelo workflow original: o runner criou o arquivo temporário `sara-mod-nova.keystore` e o descartou ao terminar. O APK contém somente o certificado público; ele não permite reconstruir a chave privada. Por isso, não é possível recriar a assinatura da Build 15 sem o arquivo de keystore original. Até que o keystore correto seja fornecido e cadastrado nos segredos do GitHub, o workflow bloqueia a assinatura e a publicação, em vez de gerar outra chave.
+A nova edição `nova3` pode ficar instalada junto do aplicativo original e da Build 15, pois usa um identificador de pacote diferente. Ela não é uma atualização sobre a Build 15: a chave privada antiga foi descartada pelo workflow original e não pode ser recuperada do APK. Esta edição inicia uma identidade de assinatura permanente nova; as próximas versões com o mesmo package ID usarão o mesmo keystore. Faça backup seguro do arquivo JKS e mantenha seus quatro segredos no GitHub. Nunca publique o JKS ou o conteúdo Base64 no repositório.
