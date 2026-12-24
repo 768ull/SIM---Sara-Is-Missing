@@ -24,6 +24,13 @@ def replace_exact(path: Path, old: str, new: str, expected: int = 1) -> None:
     path.write_text(data.replace(old, new), encoding="utf-8")
 
 
+manifest = root / "AndroidManifest.xml"
+replace_exact(
+    manifest,
+    'package="com.accurve.game23"',
+    'package="com.accurve.game23.modificado"',
+)
+
 screen = root / "smali/game23/Screen.smali"
 replace_exact(
     screen,

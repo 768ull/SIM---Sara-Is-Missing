@@ -86,7 +86,11 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
-          grep -F "package: name='com.accurve.game23'" dist/package-info.txt
+          grep -F "package: name='com.accurve.game23.modificado'" dist/package-info.txt
+          if grep -F "package: name='com.accurve.game23'" dist/package-info.txt; then
+            echo "The modified APK still uses the official package ID." >&2
+            exit 1
+          fi
           unzip -l "$APK" | grep -F "assets/content.fs"
           unzip -l "$APK" | grep -F "lib/arm64-v8a/libgdx.so"
           sha256sum "$APK" | tee dist/SHA256SUMS.txt
@@ -97,6 +101,7 @@ jobs:
         run: |
           gh release delete sim-casca-13 --yes --cleanup-tag || true
           gh release delete sim-casca-14 --yes --cleanup-tag || true
+          gh release delete sara-original-mod-1 --yes --cleanup-tag || true
 
       - name: Upload modified original APK artifact
         uses: actions/upload-artifact@v4
@@ -112,10 +117,11 @@ jobs:
       - name: Publish modified original APK in Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: sara-original-mod-${{ github.run_number }}
-          name: Sara Is Missing — original modificado — build ${{ github.run_number }}
+          tag_name: sara-original-independente-${{ github.run_number }}
+          name: Sara Is Missing — cópia independente modificada — build ${{ github.run_number }}
           body: |
             Modificação feita a partir do APK original sim_version_1-7.apk.
+            Identificador independente: com.accurve.game23.modificado — pode coexistir com o aplicativo original.
             Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, a tela de bloqueio e o gesto de manter pressionado com indicador circular.
             O toque normal permanece ativo.
           prerelease: true

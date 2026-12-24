@@ -1,21 +1,28 @@
-# Sara Is Missing — APK original modificado
+# Sara Is Missing — cópia modificada independente
 
-Este repositório modifica o APK original do jogo; não cria um launcher Android ou uma aplicação substituta.
+Este projeto reconstrói o APK original do jogo Sara Is Missing e cria uma cópia que pode ser instalada ao lado do original.
 
-## Modificações solicitadas
+## Identidade dos dois aplicativos
 
-A base é o APK original `sim_version_1-7.apk`, publicado na release `Sara`. A build modificada preserva o sistema fictício, a interface original e a engine do jogo, com estas alterações:
-- os ícones/atalhos dos aplicativos fictícios deixam de aparecer e de poder ser abertos na tela inicial;
-- a tela de bloqueio/deslize para desbloquear é ignorada, levando diretamente à tela inicial original;
-- o gesto de manter o dedo pressionado e o círculo/indicador de espera são desativados;
-- os toques normais continuam sendo processados pelo jogo.
+- Original: `com.accurve.game23`
+- Cópia modificada: `com.accurve.game23.modificado`
 
-O patch mantém as referências internas dos objetos de aplicativo para evitar quebrar o estado e os scripts originais, mas não os anexa à interface visível.
+A cópia modificada usa um identificador de pacote Android próprio e uma assinatura própria. Portanto, o Android a trata como outro aplicativo, sem exigir que o original seja apagado.
 
-## Compilação e verificações
+## Modificações na cópia
 
-O GitHub Actions baixa o APK original e confere seu SHA-256, decodifica com APKTool, aplica o patch, recompila, alinha e assina. Antes de publicar, verifica o ZIP, a assinatura, o package ID `com.accurve.game23` e a presença dos assets e bibliotecas originais.
+- Preserva a interface e o sistema fictício do jogo.
+- Remove da tela inicial e do dock os ícones/atalhos dos aplicativos fictícios.
+- Ignora a tela de bloqueio interna, abrindo a tela inicial original.
+- Desativa o gesto de manter pressionado que exibe o círculo/indicador de carregamento.
+- Mantém os toques normais.
 
-## Instalação
+Os recursos e classes internas que ainda são necessários para estabilidade permanecem no APK; o patch retira os atalhos da interface, não faz a eliminação indiscriminada de bibliotecas e dados internos.
 
-O APK modificado é assinado com uma chave diferente da assinatura oficial original. Se a versão original já estiver instalada, o Android poderá exigir que ela seja desinstalada antes da instalação da versão modificada. Faça backup dos dados do jogo antes de desinstalar. As futuras versões também poderão exigir nova instalação caso a chave temporária de assinatura seja renovada pelo CI.
+## Construção
+
+O workflow baixa a versão original, verifica seu SHA-256, aplica as alterações, muda o identificador de pacote, recompila, alinha e assina o APK. Antes da publicação confere a integridade ZIP, alinhamento, assinatura e confirma que o package ID é `com.accurve.game23.modificado`, diferente do original.
+
+## Instalação e atualizações
+
+A cópia modificada pode ficar instalada junto do original, pois usa package ID diferente. A chave de assinatura desta compilação é privada ao processo de build. Se for gerada uma nova chave numa compilação futura, o Android poderá impedir uma atualização direta da cópia existente; para futuras atualizações sem reinstalação, a chave deve ser mantida de forma persistente e protegida nas configurações de secrets do GitHub.
