@@ -46,6 +46,14 @@ jobs:
             "https://github.com/768ull/SIM---Sara-Is-Missing/releases/download/Sara/sim_version_1-7.apk" \
             -o work/sim_version_1-7.apk
           echo "9f611aaaf8e7a5e7020370432b076011940c71a1143355832608a892fde2bba3  work/sim_version_1-7.apk" | sha256sum --check
+          mkdir -p work/build15
+          curl -L --fail --retry 3 \
+            "https://github.com/768ull/SIM---Sara-Is-Missing/releases/download/sara-original-independente-15/Sara-Is-Missing-modificado.apk" \
+            -o work/build15/Sara-Is-Missing-modificado.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs \
+            work/build15/Sara-Is-Missing-modificado.apk | tee dist/build15-signing-info.txt
+          grep -F "Signer #1 certificate SHA-256 digest: 9d96f65902f033352940d810accb99605ed2ae3912d533abb0a5301f9fe4c4b9" dist/build15-signing-info.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging work/build15/Sara-Is-Missing-modificado.apk | grep -F "package: name='com.accurve.game23.modificado.nova'"
 
       - name: Decode original APK and apply the requested modifications
         run: |
@@ -70,18 +78,25 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 -f -v 4 \
             dist/sara-mod-native.apk dist/sara-mod-aligned.apk
 
-      - name: Sign modified APK
+      - name: Sign modified APK with the persistent Build 15 key
+        env:
+          SARA_SIGNING_KEYSTORE_BASE64: ${{ secrets.SARA_SIGNING_KEYSTORE_BASE64 }}
+          SARA_SIGNING_STORE_PASSWORD: ${{ secrets.SARA_SIGNING_STORE_PASSWORD }}
+          SARA_SIGNING_KEY_ALIAS: ${{ secrets.SARA_SIGNING_KEY_ALIAS }}
+          SARA_SIGNING_KEY_PASSWORD: ${{ secrets.SARA_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          keytool -genkeypair -v \
-            -keystore "$RUNNER_TEMP/sara-mod-nova.keystore" \
-            -storepass android -keypass android \
-            -alias sara-mod -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Sara Is Missing Modified Recovery"
+          : "${SARA_SIGNING_KEYSTORE_BASE64:?Missing GitHub Actions secret SARA_SIGNING_KEYSTORE_BASE64}"
+          : "${SARA_SIGNING_STORE_PASSWORD:?Missing GitHub Actions secret SARA_SIGNING_STORE_PASSWORD}"
+          : "${SARA_SIGNING_KEY_ALIAS:?Missing GitHub Actions secret SARA_SIGNING_KEY_ALIAS}"
+          : "${SARA_SIGNING_KEY_PASSWORD:?Missing GitHub Actions secret SARA_SIGNING_KEY_PASSWORD}"
+          printf '%s' "$SARA_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/sara-build15.keystore"
+          test -s "$RUNNER_TEMP/sara-build15.keystore"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
-            --ks "$RUNNER_TEMP/sara-mod-nova.keystore" \
-            --ks-key-alias sara-mod \
-            --ks-pass pass:android --key-pass pass:android \
+            --ks "$RUNNER_TEMP/sara-build15.keystore" \
+            --ks-key-alias "$SARA_SIGNING_KEY_ALIAS" \
+            --ks-pass env:SARA_SIGNING_STORE_PASSWORD \
+            --key-pass env:SARA_SIGNING_KEY_PASSWORD \
             --out dist/Sara-Is-Missing-modificado.apk \
             dist/sara-mod-aligned.apk
 
@@ -92,9 +107,10 @@ jobs:
           test -s "$APK"
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/signing-info.txt
+          grep -F "Signer #1 certificate SHA-256 digest: 9d96f65902f033352940d810accb99605ed2ae3912d533abb0a5301f9fe4c4b9" dist/signing-info.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
-          grep -F "package: name='com.accurve.game23.modificado.nova2'" dist/package-info.txt
+          grep -F "package: name='com.accurve.game23.modificado.nova'" dist/package-info.txt
           grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee dist/manifest-info.txt
           grep -E 'android:extractNativeLibs.*(0x0|=false)' dist/manifest-info.txt
@@ -150,6 +166,8 @@ jobs:
           path: |
             dist/Sara-Is-Missing-modificado.apk
             dist/package-info.txt
+            dist/signing-info.txt
+            dist/build15-signing-info.txt
             dist/manifest-info.txt
             dist/native-libraries.txt
             dist/SHA256SUMS.txt
@@ -170,11 +188,11 @@ jobs:
           name: Sara Is Missing — cópia independente modificada — build ${{ github.run_number }}
           body: |
             Modificação feita a partir do APK original sim_version_1-7.apk.
-            Identificador independente: com.accurve.game23.modificado.nova2 — pode coexistir com o aplicativo original.
+            Identificador independente: com.accurve.game23.modificado.nova — pode coexistir com o aplicativo original.
             Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, ignora o destino da tela de bloqueio e conecta diretamente à tela inicial do telefone fictício, além de desativar o gesto de manter pressionado com indicador circular.
             As bibliotecas nativas ficam sem compressão e com alinhamento de página de 16 KiB para compatibilidade de carregamento.
             O toque normal permanece ativo.
-            Teste automatizado aprovado no emulador Android 14: instalação do original e da cópia lado a lado, inicialização do jogo e reinstalação usando a mesma assinatura. Não houve teste em aparelho físico.
+            Teste automatizado aprovado no emulador Android 14: instalação do original, instalação da build 15 modificada e atualização da build 15 para esta versão, usando e conferindo o mesmo certificado SHA-256. Não houve teste em aparelho físico.
           prerelease: true
           files: dist/Sara-Is-Missing-modificado.apk
         env:
