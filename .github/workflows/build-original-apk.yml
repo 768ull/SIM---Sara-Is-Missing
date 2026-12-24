@@ -56,13 +56,21 @@ jobs:
           grep -F "move-object v8, v2" work/decoded/smali/game23/Homescreen.smali
           grep -F "move-object v8, v1" work/decoded/smali/game23/Homescreen.smali
           grep -F "invoke-virtual {p1, p2}, Lsengine/Entity;->attach(Lsengine/Entity;)V" work/decoded/smali/game23/LockScreen.smali
+          grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
 
       - name: Rebuild original game APK
         run: |
           set -euo pipefail
           apktool b work/decoded -o dist/sara-mod-unsigned.apk
 
-      - name: Align and sign modified APK
+      - name: Store native libraries and page-align APK
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_native_libs.py dist/sara-mod-unsigned.apk dist/sara-mod-native.apk
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 -f -v 4 \
+            dist/sara-mod-native.apk dist/sara-mod-aligned.apk
+
+      - name: Sign modified APK
         run: |
           set -euo pipefail
           keytool -genkeypair -v \
@@ -70,8 +78,6 @@ jobs:
             -storepass android -keypass android \
             -alias sara-mod -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Sara Is Missing Modified"
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f -v 4 \
-            dist/sara-mod-unsigned.apk dist/sara-mod-aligned.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
             --ks "$RUNNER_TEMP/sara-mod.keystore" \
             --ks-key-alias sara-mod \
@@ -79,19 +85,29 @@ jobs:
             --out dist/Sara-Is-Missing-modificado.apk \
             dist/sara-mod-aligned.apk
 
-      - name: Verify APK package structure, signature, manifest, and game assets
+      - name: Verify APK structure, signature, manifest, alignment, and native libraries
         run: |
           set -euo pipefail
           APK="dist/Sara-Is-Missing-modificado.apk"
           test -s "$APK"
           unzip -t "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
           grep -F "package: name='com.accurve.game23.modificado'" dist/package-info.txt
-          grep -F 'android:extractNativeLibs="true"' work/decoded/AndroidManifest.xml
+          grep -F 'android:extractNativeLibs="false"' work/decoded/AndroidManifest.xml
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee dist/manifest-info.txt
-          grep -E 'android:extractNativeLibs.*(0xffffffff|=true)' dist/manifest-info.txt
+          grep -E 'android:extractNativeLibs.*(0x0|=false)' dist/manifest-info.txt
+          python3 - "$APK" <<'PY'
+          import sys, zipfile
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as z:
+              native = [i for i in z.infolist() if i.filename.startswith("lib/") and i.filename.endswith(".so")]
+              assert native, "No native libraries in APK"
+              compressed = [i.filename for i in native if i.compress_type != zipfile.ZIP_STORED]
+              assert not compressed, "Compressed native libraries: " + ", ".join(compressed)
+              print(f"Verified {len(native)} uncompressed native libraries.")
+          PY
           unzip -Z -1 "$APK" | grep -E '^lib/(arm64-v8a|armeabi-v7a|armeabi|x86|x86_64)/[^/]+[.]so$' | tee dist/native-libraries.txt
           test -s dist/native-libraries.txt
           if grep -F "package: name='com.accurve.game23'" dist/package-info.txt; then
@@ -132,8 +148,9 @@ jobs:
             Modificação feita a partir do APK original sim_version_1-7.apk.
             Identificador independente: com.accurve.game23.modificado — pode coexistir com o aplicativo original.
             Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, a tela de bloqueio e o gesto de manter pressionado com indicador circular.
+            As bibliotecas nativas ficam sem compressão e com alinhamento de página de 16 KiB para compatibilidade de carregamento.
             O toque normal permanece ativo.
-            A publicação depende de verificações estáticas do pacote APK, sem inicialização de emulador.
+            A publicação depende de verificações estáticas do pacote APK; não houve instalação em aparelho físico.
           prerelease: true
           files: dist/Sara-Is-Missing-modificado.apk
         env:
