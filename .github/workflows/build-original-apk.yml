@@ -18,6 +18,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate permanent signing secrets before building
+        env:
+          SARA_SIGNING_KEYSTORE_BASE64: ${{ secrets.SARA_SIGNING_KEYSTORE_BASE64 }}
+          SARA_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SARA_SIGNING_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SARA_SIGNING_KEYSTORE_BASE64}" ] || [ -z "${SARA_SIGNING_KEYSTORE_PASSWORD}" ]; then
+            echo "::error title=Missing signing secrets::Add SARA_SIGNING_KEYSTORE_BASE64 and SARA_SIGNING_KEYSTORE_PASSWORD in Settings > Secrets and variables > Actions before running this workflow."
+            exit 1
+          fi
+          echo "Permanent signing secrets are present."
+
       - name: Install APKTool
         run: |
           sudo apt-get update
