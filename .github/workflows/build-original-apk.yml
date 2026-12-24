@@ -1,0 +1,124 @@
+name: Build modified original — Sara Is Missing
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sara-original-modified-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Patch, rebuild, and verify original APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install APKTool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
+          apktool --version
+
+      - name: Set up Android build tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install zipalign and apksigner
+        run: |
+          sdkmanager "build-tools;36.0.0"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+
+      - name: Download and verify the original game APK
+        run: |
+          set -euo pipefail
+          mkdir -p work dist
+          curl -L --fail --retry 3 \
+            "https://github.com/768ull/SIM---Sara-Is-Missing/releases/download/Sara/sim_version_1-7.apk" \
+            -o work/sim_version_1-7.apk
+          echo "9f611aaaf8e7a5e7020370432b076011940c71a1143355832608a892fde2bba3  work/sim_version_1-7.apk" | sha256sum --check
+
+      - name: Decode original APK and apply the requested modifications
+        run: |
+          set -euo pipefail
+          apktool d -f work/sim_version_1-7.apk -o work/decoded
+          python3 tools/patch_original.py work/decoded
+          grep -F "Float.MAX_VALUE: disable hold gesture" work/decoded/smali/game23/Screen.smali
+          grep -F "move-object v8, v2" work/decoded/smali/game23/Homescreen.smali
+          grep -F "move-object v8, v1" work/decoded/smali/game23/Homescreen.smali
+          grep -F "invoke-virtual {p1, p2}, Lsengine/Entity;->attach(Lsengine/Entity;)V" work/decoded/smali/game23/LockScreen.smali
+
+      - name: Rebuild original game APK
+        run: |
+          set -euo pipefail
+          apktool b work/decoded -o dist/sara-mod-unsigned.apk
+
+      - name: Align and sign modified APK
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/sara-mod.keystore" \
+            -storepass android -keypass android \
+            -alias sara-mod -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Sara Is Missing Modified"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f -v 4 \
+            dist/sara-mod-unsigned.apk dist/sara-mod-aligned.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$RUNNER_TEMP/sara-mod.keystore" \
+            --ks-key-alias sara-mod \
+            --ks-pass pass:android --key-pass pass:android \
+            --out dist/Sara-Is-Missing-modificado.apk \
+            dist/sara-mod-aligned.apk
+
+      - name: Verify archive, signature, package ID, and preserved game assets
+        run: |
+          set -euo pipefail
+          APK="dist/Sara-Is-Missing-modificado.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
+          grep -F "package: name='com.accurve.game23'" dist/package-info.txt
+          unzip -l "$APK" | grep -F "assets/content.fs"
+          unzip -l "$APK" | grep -F "lib/arm64-v8a/libgdx.so"
+          sha256sum "$APK" | tee dist/SHA256SUMS.txt
+
+      - name: Remove obsolete standalone-shell releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete sim-casca-13 --yes --cleanup-tag || true
+          gh release delete sim-casca-14 --yes --cleanup-tag || true
+
+      - name: Upload modified original APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sara-Is-Missing-original-modificado
+          path: |
+            dist/Sara-Is-Missing-modificado.apk
+            dist/package-info.txt
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish modified original APK in Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sara-original-mod-${{ github.run_number }}
+          name: Sara Is Missing — original modificado — build ${{ github.run_number }}
+          body: |
+            Modificação feita a partir do APK original sim_version_1-7.apk.
+            Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, a tela de bloqueio e o gesto de manter pressionado com indicador circular.
+            O toque normal permanece ativo.
+          prerelease: true
+          files: dist/Sara-Is-Missing-modificado.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
