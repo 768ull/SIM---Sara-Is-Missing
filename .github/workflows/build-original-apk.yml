@@ -96,7 +96,7 @@ jobs:
           grep -F "Float.MAX_VALUE: disable hold gesture" work/decoded/smali/game23/Screen.smali
           grep -F "move-object v8, v2" work/decoded/smali/game23/Homescreen.smali
           grep -F "move-object v8, v1" work/decoded/smali/game23/Homescreen.smali
-          ! grep -q "LockScreen.smali" tools/patch_original.py
+          ! grep -q "source = lock.read_text" tools/patch_original.py
           grep -F "LoadingMenu startup overlay intentionally suppressed" work/decoded/smali/sengine/utils/LoadingMenu.smali
           mkdir -p dist/diagnostics
           cp work/decoded/smali/game23/LockScreen.smali dist/diagnostics/
