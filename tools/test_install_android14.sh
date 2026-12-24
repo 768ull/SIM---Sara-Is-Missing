@@ -37,11 +37,24 @@ echo "Reinstalling the new edition to verify its persistent signing key..."
 adb install --no-incremental -r "$APK" | tee dist/android14-update-same-signature.txt
 
 echo "Launching the new modified game..."
-adb shell monkey -p com.accurve.game23.modificado.nova5 1
-sleep 12
+PACKAGE="com.accurve.game23.modificado.nova5"
+adb shell monkey -p "$PACKAGE" 1
+sleep 3
+
+# Dismiss the Android 14 legacy-target warning only when it is actually present.
+adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+adb pull /sdcard/window.xml dist/android14-window-before.xml >/dev/null 2>&1 || true
+if grep -q "This app was built for an older version of Android" dist/android14-window-before.xml 2>/dev/null; then
+  adb shell input tap 920 1160
+fi
+
+# Wait for the real asset loader to finish, then confirm the game remains foregrounded.
+sleep 25
+adb shell pidof "$PACKAGE" | tee dist/android14-new-edition-pid.txt
+test -s dist/android14-new-edition-pid.txt
+adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | tee dist/android14-resumed-activity.txt
+grep -F "$PACKAGE" dist/android14-resumed-activity.txt
 adb exec-out screencap -p > dist/android14-home-screen.png
 test -s dist/android14-home-screen.png
-adb shell pidof com.accurve.game23.modificado.nova5 | tee dist/android14-new-edition-pid.txt
-test -s dist/android14-new-edition-pid.txt
 
-echo "PASS: original, Build 15 and new edition coexist; new edition reinstall uses the same persistent certificate."
+echo "PASS: original, Build 15 and new edition coexist; the game stays foregrounded and reaches the home screen."

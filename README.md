@@ -13,7 +13,8 @@ Esta é uma nova edição com assinatura permanente própria, pois a chave priva
 
 - Preserva a interface e o sistema fictício do jogo.
 - Remove da tela inicial e do dock os ícones/atalhos dos aplicativos fictícios.
-- Ignora a tela de bloqueio interna, abrindo a tela inicial original.
+- Oculta a tela visual de inicialização/carregamento, mantendo o carregamento interno dos recursos.
+- Entra diretamente na tela inicial original do telefone fictício, sem exibir a tela de bloqueio.
 - Desativa o gesto de manter pressionado que exibe o círculo/indicador de carregamento.
 - Mantém os toques normais.
 
@@ -25,7 +26,7 @@ O workflow baixa a versão original e a Build 15, verifica os artefatos, aplica 
 
 ## Compatibilidade de instalação
 
-O APK final usa `android:extractNativeLibs="true"` e bibliotecas `.so` compactadas, permitindo que o instalador padrão do Android extraia as bibliotecas durante a instalação. O workflow verifica essa configuração, a presença das bibliotecas para as arquiteturas incluídas, a integridade ZIP, o alinhamento e a assinatura. O teste do emulador usa instalação sem modo incremental para se aproximar do fluxo normal do instalador do telefone.
+O APK final usa `android:extractNativeLibs="true"` e bibliotecas `.so` compactadas, permitindo que o instalador padrão do Android extraia as bibliotecas durante a instalação. A rotina de carregamento continua ativa, mas o desenho da tela de abertura é suprimido; quando os recursos terminam de carregar, o próprio fluxo do jogo abre diretamente a tela inicial. O workflow verifica essa configuração, a presença das bibliotecas para as arquiteturas incluídas, a integridade ZIP, o alinhamento e a assinatura. O teste do emulador usa instalação sem modo incremental para se aproximar do fluxo normal do instalador do telefone.
 
 ## Instalação e atualizações
 

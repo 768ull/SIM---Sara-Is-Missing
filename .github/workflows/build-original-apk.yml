@@ -96,7 +96,13 @@ jobs:
           grep -F "Float.MAX_VALUE: disable hold gesture" work/decoded/smali/game23/Screen.smali
           grep -F "move-object v8, v2" work/decoded/smali/game23/Homescreen.smali
           grep -F "move-object v8, v1" work/decoded/smali/game23/Homescreen.smali
-          grep -F "invoke-virtual {p1, p3}, Lsengine/Entity;->attach(Lsengine/Entity;)V" work/decoded/smali/game23/LockScreen.smali
+          grep -F "invoke-virtual {p1, p2}, Lsengine/Entity;->attach(Lsengine/Entity;)V" work/decoded/smali/game23/LockScreen.smali
+          grep -F "LoadingMenu startup overlay intentionally suppressed" work/decoded/smali/sengine/utils/LoadingMenu.smali
+          mkdir -p dist/diagnostics
+          cp work/decoded/smali/game23/LockScreen.smali dist/diagnostics/
+          cp work/decoded/smali/game23/Homescreen.smali dist/diagnostics/
+          cp work/decoded/smali/game23/Grid.smali dist/diagnostics/
+          cp work/decoded/smali/sengine/utils/LoadingMenu.smali dist/diagnostics/
           grep -F 'android:extractNativeLibs="true"' work/decoded/AndroidManifest.xml
 
       - name: Rebuild original game APK
@@ -208,6 +214,9 @@ jobs:
             dist/android14-home-screen.png
             dist/android14-update-same-signature.txt
             dist/android14-new-edition-pid.txt
+            dist/android14-resumed-activity.txt
+            dist/android14-window-before.xml
+            dist/diagnostics/*.smali
           if-no-files-found: error
           retention-days: 30
 
@@ -219,7 +228,7 @@ jobs:
           body: |
             Modificação feita a partir do APK original sim_version_1-7.apk.
             Identificador independente: com.accurve.game23.modificado.nova5 — pode coexistir com o aplicativo original, com a Build 15 e com versões modificadas anteriores.
-            Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, ignora o destino da tela de bloqueio e conecta diretamente à tela inicial do telefone fictício, além de desativar o gesto de manter pressionado com indicador circular.
+            Mantém o sistema fictício e a interface original; oculta a tela visual de carregamento sem interromper a inicialização dos recursos, conecta a tela inicial do telefone fictício diretamente ao grupo de telas sem mostrar a tela de bloqueio, remove os ícones/atalhos dos aplicativos e desativa o gesto de manter pressionado com indicador circular.
             As bibliotecas nativas são compactadas e extraídas pelo instalador padrão do Android (extractNativeLibs=true); o APK recebe alinhamento ZIP comum.
             O toque normal permanece ativo.
             Teste automatizado no emulador Android 14: instalação do original, da Build 15 e desta nova edição lado a lado; reinstalação da nova edição usando o mesmo certificado fixo. Não houve teste em aparelho físico.
