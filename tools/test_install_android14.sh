@@ -20,23 +20,23 @@ echo "Android 14 emulator confirmed (API 34)."
 echo "Installing untouched original APK..."
 adb install work/sim_version_1-7.apk | tee dist/android14-install-original.txt
 
-echo "Installing modified APK as a separate package..."
-adb install "$APK" | tee dist/android14-install-modified.txt
+echo "Installing the modified Build 15 APK as the starting installed version..."
+adb install work/build15/Sara-Is-Missing-modificado.apk | tee dist/android14-install-modified.txt
 
 adb shell pm path com.accurve.game23 | tee dist/android14-original-package-path.txt
-adb shell pm path com.accurve.game23.modificado.nova2 | tee dist/android14-modified-package-path.txt
+adb shell pm path com.accurve.game23.modificado.nova | tee dist/android14-modified-package-path.txt
 grep -q 'com.accurve.game23' dist/android14-original-package-path.txt
-grep -q 'com.accurve.game23.modificado.nova2' dist/android14-modified-package-path.txt
+grep -q 'com.accurve.game23.modificado.nova' dist/android14-modified-package-path.txt
 
-echo "Launching the modified game..."
-adb shell monkey -p com.accurve.game23.modificado.nova2 1
+echo "Updating the installed Build 15 app with the new APK (same package and signer required)..."
+adb install -r "$APK" | tee dist/android14-update-same-signature.txt
+
+echo "Launching the updated modified game..."
+adb shell monkey -p com.accurve.game23.modificado.nova 1
 sleep 12
 adb exec-out screencap -p > dist/android14-home-screen.png
 test -s dist/android14-home-screen.png
-adb shell pidof com.accurve.game23.modificado.nova2 | tee dist/android14-modified-pid.txt
+adb shell pidof com.accurve.game23.modificado.nova | tee dist/android14-modified-pid.txt
 test -s dist/android14-modified-pid.txt
 
-echo "Checking reinstall/update with the same signing certificate..."
-adb install -r "$APK" | tee dist/android14-update-same-signature.txt
-
-echo "PASS: clean install, original/modified coexistence, launch and same-certificate reinstall."
+echo "PASS: original and Build 15 modified app coexist; Build 15 was updated with the same package and certificate."
