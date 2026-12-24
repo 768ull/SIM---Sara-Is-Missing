@@ -88,6 +88,63 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee dist/package-info.txt
           grep -F "package: name='com.accurve.game23.modificado'" dist/package-info.txt
           grep -F 'android:extractNativeLibs="true"' work/decoded/AndroidManifest.xml
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee dist/manifest-info.txt
+          grep -E 'android:extractNativeLibs.*=true' dist/manifest-info.txt
+          unzip -Z -1 "$APK" | grep -E '^lib/(arm64-v8a|armeabi-v7a|armeabi|x86|x86_64)/[^/]+\\.so
+            echo "The modified APK still uses the official package ID." >&2
+            exit 1
+          fi
+          unzip -l "$APK" | grep -F "assets/content.fs"
+          unzip -l "$APK" | grep -F "lib/arm64-v8a/libgdx.so"
+          sha256sum "$APK" | tee dist/SHA256SUMS.txt
+
+      - name: Install on Android 14 emulator (real PackageManager validation)
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            adb install --no-stream dist/Sara-Is-Missing-modificado.apk
+            adb shell pm path com.accurve.game23.modificado
+            adb shell dumpsys package com.accurve.game23.modificado | grep -E "versionName=|      - name: Remove obsolete standalone-shell releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete sim-casca-13 --yes --cleanup-tag || true
+          gh release delete sim-casca-14 --yes --cleanup-tag || true
+          gh release delete sara-original-mod-1 --yes --cleanup-tag || true
+
+      - name: Upload modified original APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sara-Is-Missing-original-modificado
+          path: |
+            dist/Sara-Is-Missing-modificado.apk
+            dist/package-info.txt
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish modified original APK in Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sara-original-independente-${{ github.run_number }}
+          name: Sara Is Missing — cópia independente modificada — build ${{ github.run_number }}
+          body: |
+            Modificação feita a partir do APK original sim_version_1-7.apk.
+            Identificador independente: com.accurve.game23.modificado — pode coexistir com o aplicativo original.
+            Mantém o sistema fictício e a interface original; remove os ícones/atalhos dos aplicativos do jogo, a tela de bloqueio e o gesto de manter pressionado com indicador circular.
+            O toque normal permanece ativo.
+          prerelease: true
+          files: dist/Sara-Is-Missing-modificado.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+ | tee dist/native-libraries.txt
+          test -s dist/native-libraries.txt
           if grep -F "package: name='com.accurve.game23'" dist/package-info.txt; then
             echo "The modified APK still uses the official package ID." >&2
             exit 1
@@ -108,9 +165,7 @@ jobs:
             set -euo pipefail
             adb install --no-stream dist/Sara-Is-Missing-modificado.apk
             adb shell pm path com.accurve.game23.modificado
-            adb shell dumpsys package com.accurve.game23.modificado | grep -E "versionName=|versionCode="
-
-      - name: Remove obsolete standalone-shell releases
+            adb shell dumpsys package com.accurve.game23.modificado | grep -E "versionName=|      - name: Remove obsolete standalone-shell releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
