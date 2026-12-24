@@ -23,6 +23,10 @@ Os recursos e classes internas que ainda são necessários para estabilidade per
 
 O workflow baixa a versão original, verifica seu SHA-256, aplica as alterações, muda o identificador de pacote, recompila, alinha e assina o APK. Antes da publicação confere a integridade ZIP, alinhamento, assinatura e confirma que o package ID é `com.accurve.game23.modificado`, diferente do original.
 
+## Compatibilidade de instalação
+
+O APKTool recompila as bibliotecas JNI nativas e pode comprimi-las. O manifesto define explicitamente `android:extractNativeLibs="true"` para que o Android extraia essas bibliotecas ao instalar. A publicação só ocorre depois de um teste real de instalação com o Package Manager de um emulador Android 14 (API 34).
+
 ## Instalação e atualizações
 
 A cópia modificada pode ficar instalada junto do original, pois usa package ID diferente. A chave de assinatura desta compilação é privada ao processo de build. Se for gerada uma nova chave numa compilação futura, o Android poderá impedir uma atualização direta da cópia existente; para futuras atualizações sem reinstalação, a chave deve ser mantida de forma persistente e protegida nas configurações de secrets do GitHub.
