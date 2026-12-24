@@ -11,6 +11,7 @@ The script intentionally edits only three game classes:
 Ordinary touch-down/touch-up and click handling are not modified.
 """
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1]).resolve()
@@ -97,10 +98,27 @@ new_method = """.method public show(Lsengine/Entity;Lsengine/Entity;Lsengine/Ent
     .local p2, "target":Lsengine/Entity;, "Lsengine/Entity<*>;"
     .local p3, "from":Lsengine/Entity;, "Lsengine/Entity<*>;"
     iput-object p1, p0, Lgame23/LockScreen;->screen:Lsengine/Entity;
-    invoke-virtual {p1, p3}, Lsengine/Entity;->attach(Lsengine/Entity;)V
+    invoke-virtual {p1, p2}, Lsengine/Entity;->attach(Lsengine/Entity;)V
     return-void
 .end method"""
 source = source[:start] + new_method + source[end:]
 lock.write_text(source, encoding="utf-8")
+
+# The loading handler must continue processing assets, but its startup artwork
+# should not be drawn. Grid.complete() still runs and opens the home screen.
+loading_menu = root / "smali/sengine/utils/LoadingMenu.smali"
+loading_source = loading_menu.read_text(encoding="utf-8")
+pattern = re.compile(r"(?ms)^\.method protected render\\(Lsengine/Universe;FF\\)V\n.*?^\.end method")
+replacement = (
+    ".method protected render(Lsengine/Universe;FF)V\n"
+    "    .locals 0\n"
+    "    # LoadingMenu startup overlay intentionally suppressed; process() remains active.\n"
+    "    return-void\n"
+    ".end method"
+)
+loading_source, count = pattern.subn(replacement, loading_source)
+if count != 1:
+    raise SystemExit(f"{loading_menu}: expected one render method, found {count}")
+loading_menu.write_text(loading_source, encoding="utf-8")
 
 print("Original Sara Is Missing APK patched successfully.")
