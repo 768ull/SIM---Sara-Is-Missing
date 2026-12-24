@@ -65,44 +65,10 @@ replace_exact(
     "    move-object v8, v1",
 )
 
-# Skip the lock-screen target and attach the existing home screen passed as the 'from' entity.
-lock = root / "smali/game23/LockScreen.smali"
-source = lock.read_text(encoding="utf-8")
-start_marker = ".method public show(Lsengine/Entity;Lsengine/Entity;Lsengine/Entity;)V\n"
-start = source.find(start_marker)
-if start < 0:
-    raise SystemExit(f"{lock}: show() method not found")
-end_marker = ".end method"
-end = source.find(end_marker, start)
-if end < 0:
-    raise SystemExit(f"{lock}: show() method terminator not found")
-end += len(end_marker)
+# Do not patch LockScreen.smali: keep the original unlock button and
+# original unlock transition. After the user taps Unlock, the existing
+# Homescreen opens with the requested app shortcuts already detached.
 
-new_method = """.method public show(Lsengine/Entity;Lsengine/Entity;Lsengine/Entity;)V
-    .locals 0
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "(",
-            "Lsengine/Entity",
-            "<*>;",
-            "Lsengine/Entity",
-            "<*>;",
-            "Lsengine/Entity",
-            "<*>;)V"
-        }
-    .end annotation
-
-    .prologue
-    .line 83
-    .local p1, "screen":Lsengine/Entity;, "Lsengine/Entity<*>;"
-    .local p2, "target":Lsengine/Entity;, "Lsengine/Entity<*>;"
-    .local p3, "from":Lsengine/Entity;, "Lsengine/Entity<*>;"
-    iput-object p1, p0, Lgame23/LockScreen;->screen:Lsengine/Entity;
-    invoke-virtual {p1, p2}, Lsengine/Entity;->attach(Lsengine/Entity;)V
-    return-void
-.end method"""
-source = source[:start] + new_method + source[end:]
-lock.write_text(source, encoding="utf-8")
 
 # The loading handler must continue processing assets, but its startup artwork
 # should not be drawn. Grid.complete() still runs and opens the home screen.

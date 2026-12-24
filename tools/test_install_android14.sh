@@ -48,13 +48,13 @@ if grep -q "This app was built for an older version of Android" dist/android14-w
   adb shell input tap 920 1160
 fi
 
-# Wait for the real asset loader to finish, then confirm the game remains foregrounded.
+# Wait for the real asset loader to finish, then confirm the original lock screen remains foregrounded.
 sleep 25
 adb shell pidof "$PACKAGE" | tee dist/android14-new-edition-pid.txt
 test -s dist/android14-new-edition-pid.txt
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | tee dist/android14-resumed-activity.txt
 grep -F "$PACKAGE" dist/android14-resumed-activity.txt
-adb exec-out screencap -p > dist/android14-home-screen.png
-test -s dist/android14-home-screen.png
+adb exec-out screencap -p > dist/android14-lock-screen.png
+test -s dist/android14-lock-screen.png
 
-echo "PASS: original, Build 15 and new edition coexist; the game stays foregrounded and reaches the home screen."
+echo "PASS: original, Build 15 and new edition coexist; game stays foregrounded and original unlock screen is preserved."
