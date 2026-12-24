@@ -2,6 +2,9 @@ name: Build modified original — Sara Is Missing
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: write
