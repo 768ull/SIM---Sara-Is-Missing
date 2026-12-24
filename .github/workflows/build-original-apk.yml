@@ -91,7 +91,7 @@ jobs:
           grep -F "package: name='com.accurve.game23.modificado'" dist/package-info.txt
           grep -F 'android:extractNativeLibs="true"' work/decoded/AndroidManifest.xml
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | tee dist/manifest-info.txt
-          grep -E 'android:extractNativeLibs.*=true' dist/manifest-info.txt
+          grep -E 'android:extractNativeLibs.*(0xffffffff|=true)' dist/manifest-info.txt
           unzip -Z -1 "$APK" | grep -E '^lib/(arm64-v8a|armeabi-v7a|armeabi|x86|x86_64)/[^/]+[.]so$' | tee dist/native-libraries.txt
           test -s dist/native-libraries.txt
           if grep -F "package: name='com.accurve.game23'" dist/package-info.txt; then
