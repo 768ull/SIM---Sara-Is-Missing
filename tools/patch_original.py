@@ -28,7 +28,7 @@ manifest = root / "AndroidManifest.xml"
 replace_exact(
     manifest,
     'package="com.accurve.game23"',
-    'package="com.accurve.game23.modificado.nova"',
+    'package="com.accurve.game23.modificado.nova2"',
 )
 
 # Native libraries will be stored uncompressed and page-aligned in the final
@@ -64,7 +64,7 @@ replace_exact(
     "    move-object v8, v1",
 )
 
-# Bypass the slide-to-unlock entity and show the game's existing home screen.
+# Skip the lock-screen target and attach the existing home screen passed as the 'from' entity.
 lock = root / "smali/game23/LockScreen.smali"
 source = lock.read_text(encoding="utf-8")
 start_marker = ".method public show(Lsengine/Entity;Lsengine/Entity;Lsengine/Entity;)V\n"
@@ -97,7 +97,7 @@ new_method = """.method public show(Lsengine/Entity;Lsengine/Entity;Lsengine/Ent
     .local p2, "target":Lsengine/Entity;, "Lsengine/Entity<*>;"
     .local p3, "from":Lsengine/Entity;, "Lsengine/Entity<*>;"
     iput-object p1, p0, Lgame23/LockScreen;->screen:Lsengine/Entity;
-    invoke-virtual {p1, p2}, Lsengine/Entity;->attach(Lsengine/Entity;)V
+    invoke-virtual {p1, p3}, Lsengine/Entity;->attach(Lsengine/Entity;)V
     return-void
 .end method"""
 source = source[:start] + new_method + source[end:]
