@@ -30,3 +30,5 @@ O APK final mantém `android:extractNativeLibs="false"` e armazena as biblioteca
 ## Instalação e atualizações
 
 A nova edição `nova3` pode ficar instalada junto do aplicativo original e da Build 15, pois usa um identificador de pacote diferente. Ela não é uma atualização sobre a Build 15: a chave privada antiga foi descartada pelo workflow original e não pode ser recuperada do APK. Esta edição inicia uma identidade de assinatura permanente nova; as próximas versões com o mesmo package ID usarão o mesmo keystore. Faça backup seguro do arquivo JKS e mantenha os dois segredos no GitHub. Nunca publique o JKS ou o conteúdo Base64 no repositório.
+
+**Importante:** baixar o arquivo de segredos não cadastra os valores automaticamente no GitHub. É necessário criar manualmente os dois Repository secrets em Settings → Secrets and variables → Actions antes de executar o workflow. O workflow agora verifica isso no início, antes de reconstruir o APK.
