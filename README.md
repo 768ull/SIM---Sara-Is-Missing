@@ -5,7 +5,7 @@ Este projeto reconstrói o APK original do jogo Sara Is Missing e cria uma cópi
 ## Identidade dos dois aplicativos
 
 - Original: `com.accurve.game23`
-- Cópia modificada: `com.accurve.game23.modificado.nova`
+- Cópia modificada: `com.accurve.game23.modificado.nova2`
 
 Esta edição de recuperação usa um identificador de pacote Android novo e um certificado de assinatura novo, para evitar conflito com versões modificadas anteriores. O jogo original permanece intacto e pode ser instalado junto dela.
 
