@@ -3,7 +3,7 @@ name: Inspect Sara gameplay on Android emulator
 on:
   push:
     branches:
-      - gameplay-video-v2
+      - gameplay-video-v3
 
 permissions:
   contents: read
@@ -62,7 +62,19 @@ jobs:
             adb wait-for-device
             adb shell getprop ro.build.version.release | tee dist/android-version.txt
             adb shell getprop ro.build.version.sdk | tee dist/android-api.txt
+            # Unlock the emulator before launching; Android 14 can otherwise leave the
+            # legacy-target compatibility dialog sitting on top of the lock screen.
+            adb shell wm dismiss-keyguard || true
+            adb shell input keyevent 82 || true
+            adb shell input swipe 500 1500 500 350 400 || true
+            adb shell input keyevent 66 || true
+            sleep 3
             adb install --no-incremental work/sara-original.apk | tee dist/install-original.txt
+            adb shell wm dismiss-keyguard || true
+            adb shell input keyevent 82 || true
+            adb shell input swipe 500 1500 500 350 400 || true
+            adb shell input keyevent 66 || true
+            sleep 3
             adb shell monkey -p com.accurve.game23 1 | tee dist/launch-original.txt
             sleep 35
             adb exec-out screencap -p > dist/opening-screen.png
