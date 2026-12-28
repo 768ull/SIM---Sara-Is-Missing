@@ -1,0 +1,80 @@
+name: Inspect Sara gameplay on Android emulator
+
+on:
+  push:
+    branches:
+      - gameplay-video
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download and verify the original game APK
+        run: |
+          set -Eeuo pipefail
+          mkdir -p work dist
+          curl -L --fail --retry 3 \
+            "https://github.com/768ull/SIM---Sara-Is-Missing/releases/download/Sara/sim_version_1-7.apk" \
+            -o work/sara-original.apk
+          echo "9f611aaaf8e7a5e7020370432b076011940c71a1143355832608a892fde2bba3  work/sara-original.apk" | sha256sum --check
+          stat -c '%n %s bytes' work/sara-original.apk | tee dist/apk-info.txt
+
+      - name: Decode resources and inspect game assets
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install -y apktool
+          apktool d -f work/sara-original.apk -o work/decoded
+          find work/decoded/assets -type f -printf '%P %s bytes\n' 2>/dev/null | sort > dist/assets-index.txt || true
+          if [ -f work/decoded/assets/content.fs ]; then
+            strings -a -n 4 work/decoded/assets/content.fs > dist/content-strings.txt
+            grep -inEi 'sara|ending|true|alternate|irene|jiao|phone|message|email|unlock|password|ghost|virus|alive|dead|police|mother|father' dist/content-strings.txt > dist/story-keywords.txt || true
+          fi
+          find work/decoded -maxdepth 4 -type f \
+            \( -iname '*.xml' -o -iname '*.json' -o -iname '*.txt' -o -iname '*.properties' \) \
+            -printf '%P\n' | sort > dist/text-resource-index.txt
+
+      - name: Install and launch original game on Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            set -Eeuo pipefail
+            mkdir -p dist
+            adb wait-for-device
+            adb shell getprop ro.build.version.release | tee dist/android-version.txt
+            adb shell getprop ro.build.version.sdk | tee dist/android-api.txt
+            adb install --no-incremental work/sara-original.apk | tee dist/install-original.txt
+            adb shell monkey -p com.accurve.game23 1 | tee dist/launch-original.txt
+            sleep 35
+            adb exec-out screencap -p > dist/opening-screen.png
+            adb shell uiautomator dump /sdcard/sara-window.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/sara-window.xml dist/sara-window.xml >/dev/null 2>&1 || true
+            adb shell dumpsys activity activities > dist/activities.txt
+            adb logcat -d -t 7000 > dist/logcat.txt
+            adb shell screenrecord --bit-rate 8000000 --time-limit 45 /sdcard/sara-opening.mp4 || true
+            adb pull /sdcard/sara-opening.mp4 dist/sara-opening.mp4
+            test -s dist/sara-opening.mp4
+            adb exec-out screencap -p > dist/after-opening-screen.png
+            adb shell pidof com.accurve.game23 > dist/game-pid.txt || true
+
+      - name: Upload inspection package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sara-gameplay-inspection
+          path: dist/
+          if-no-files-found: warn
+          retention-days: 7
