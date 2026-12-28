@@ -3,7 +3,7 @@ name: Inspect Sara opening and in-game phone unlock
 on:
   push:
     branches:
-      - gameplay-video-v4
+      - gameplay-video-v5
 
 permissions:
   contents: read
@@ -75,23 +75,27 @@ jobs:
             # screen is actually visible before the game's own unlock gesture.
             adb shell uiautomator dump /sdcard/sara-before-compat-dismiss.xml >/dev/null 2>&1 || true
             adb pull /sdcard/sara-before-compat-dismiss.xml dist/sara-before-compat-dismiss.xml >/dev/null 2>&1 || true
-            adb shell input keyevent 66 || true
-            sleep 3
-            adb exec-out screencap -p > dist/after-compat-dismiss.png
-            adb shell uiautomator dump /sdcard/sara-before-phone-unlock.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/sara-before-phone-unlock.xml dist/sara-before-phone-unlock.xml >/dev/null 2>&1 || true
-
-            # Sara's original lock screen uses an in-game horizontal slider.
-            # Determine the emulator's actual resolution and swipe across the
-            # lower slider area rather than issuing a vertical Android swipe.
+            # Tap the actual system compatibility dialog's OK button.
+            # It occupies approximately 83% of width and 59% of height
+            # on the 1080x1920 emulator; calculate proportionally.
             SCREEN_SIZE="$(adb shell wm size | awk -F': ' '/Physical size|Override size/ {print $2}' | tail -n 1 | tr -d '\r')"
             WIDTH="${SCREEN_SIZE%x*}"
             HEIGHT="${SCREEN_SIZE#*x}"
             test -n "$WIDTH" && test -n "$HEIGHT"
-            X1=$((WIDTH * 18 / 100))
-            X2=$((WIDTH * 90 / 100))
-            Y=$((HEIGHT * 92 / 100))
-            adb shell input swipe "$X1" "$Y" "$X2" "$Y" 900
+            OK_X=$((WIDTH * 83 / 100))
+            OK_Y=$((HEIGHT * 59 / 100))
+            adb shell input tap "$OK_X" "$OK_Y"
+            sleep 4
+            adb exec-out screencap -p > dist/after-compat-dismiss.png
+            adb shell uiautomator dump /sdcard/sara-before-phone-unlock.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/sara-before-phone-unlock.xml dist/sara-before-phone-unlock.xml >/dev/null 2>&1 || true
+
+            # Drag the game's visible slider handle horizontally. It sits
+            # around x=15%, y=78% of the 1080x1920 display.
+            X1=$((WIDTH * 15 / 100))
+            X2=$((WIDTH * 78 / 100))
+            Y=$((HEIGHT * 78 / 100))
+            adb shell input swipe "$X1" "$Y" "$X2" "$Y" 1200
             sleep 10
             adb exec-out screencap -p > dist/after-phone-unlock.png
             adb shell uiautomator dump /sdcard/sara-after-phone-unlock.xml >/dev/null 2>&1 || true
@@ -99,7 +103,7 @@ jobs:
             adb shell dumpsys activity activities > dist/activities.txt
             adb shell pidof com.accurve.game23 > dist/game-pid.txt || true
             adb logcat -d -t 9000 > dist/logcat.txt
-            adb shell screenrecord --bit-rate 8000000 --time-limit 30 /sdcard/sara-unlock-diagnostic.mp4 || true
+            adb shell screenrecord --bit-rate 8000000 --time-limit 30 /sdcard/sara-unlock-diagnostic.mp4
             adb pull /sdcard/sara-unlock-diagnostic.mp4 dist/sara-unlock-diagnostic.mp4
             test -s dist/sara-unlock-diagnostic.mp4
 
